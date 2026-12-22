@@ -30,18 +30,27 @@
 .program-ex-row{display:grid;grid-template-columns:1fr 70px 70px;gap:6px;align-items:center;margin:7px 0}
 .program-ex-row select,.program-ex-row input{min-width:0;width:100%;background:#12151b;border:1px solid var(--line);border-radius:8px;color:white;padding:8px;font:inherit;font-size:.78rem}
 @media(min-width:620px){.stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.calendar-cell{min-height:48px}.workspace-tabs button{font-size:.88rem}}
+
+.program-ex-head{color:var(--muted);font-size:.68rem;font-weight:700;margin:10px 0 4px;display:grid;grid-template-columns:minmax(0,1fr) 48px 66px 68px;gap:5px}
+.program-ex-row{grid-template-columns:minmax(0,1fr) 48px 66px 68px;gap:5px;margin:6px 0}
+.program-ex-row select,.program-ex-row input{padding:8px 5px;font-size:.74rem}
+.program-ex-row .remove-row{background:transparent;border:0;color:#e39a9a;font-size:1rem;padding:4px}
+@media(min-width:620px){.program-ex-head,.program-ex-row{grid-template-columns:minmax(0,1fr) 65px 85px 90px 34px}}
 </style></head><body>
 <header><div class="eyebrow">BIBLIOTHÈQUE D’EXERCICES</div><h1>Gym Library</h1><p class="subtitle">Tes machines, leurs mouvements et tes repères techniques.</p></header>
 <main><section class="timer" id="timer"><div class="timerhead"><div><div class="eyebrow">MINUTEUR SILENCIEUX</div><div class="timerdisplay" id="timerDisplay">01:00</div></div><div><label for="timerMinutes" class="fr">Minutes</label><br><input id="timerMinutes" type="number" min="0" max="99" value="1"><label for="timerSeconds" class="fr">Secondes</label><br><input id="timerSeconds" type="number" min="0" max="59" value="0"></div></div><div class="timercontrols"><button id="timerStart">▶ Démarrer</button><button id="timerPause">Ⅱ Pause</button><button id="timerReset">↺ Réinitialiser</button></div><div class="timerpresets" aria-label="Durées rapides"><button type="button" data-preset="30">30 s</button><button type="button" data-preset="60">1 min</button><button type="button" data-preset="90">1 min 30</button><button type="button" data-preset="120">2 min</button></div><div class="timerstatus" id="timerStatus" aria-live="polite">Prêt · aucune alerte sonore ou vibration.</div></section><nav class="workspace-tabs" aria-label="Sections"><button type="button" class="active" data-panel="library">Exercices</button><button type="button" data-panel="programs">Programmes</button><button type="button" data-panel="progress">Progression</button><button type="button" data-panel="calendar">Calendrier</button></nav><section id="libraryPanel" class="workspace-panel active"><input id="search" class="search" type="search" placeholder="Rechercher un exercice ou un muscle…" aria-label="Rechercher"><nav id="filters" class="filters"></nav><div class="toolbar"><button id="favToggle" class="fav">☆ Mes favoris</button><span id="count">Chargement…</span></div><div id="error" class="error" role="alert"></div><section id="grid" class="grid" aria-live="polite"></section><div id="empty" class="empty">Aucun exercice trouvé.</div></section>
 <section id="programsPanel" class="workspace-panel">
-<h2 class="panel-title">Mes programmes</h2><p class="panel-intro">Construis des séances types à partir de ta bibliothèque. Elles sont enregistrées sur cet appareil.</p>
-<input id="programName" class="panel-input" placeholder="Nom du programme (ex. Séance bas du corps)">
-<div id="programRows"></div><div class="panel-row"><button id="addProgramRow" class="subbtn">+ Ajouter un exercice</button><button id="saveProgram" class="subbtn primary">Enregistrer le programme</button></div><div id="programStatus" class="data-status">Les programmes sont indépendants de ton historique Google Sheets.</div><div id="programList" class="program-list"></div>
+<h2 class="panel-title">Mes programmes</h2><p class="panel-intro">Crée tes propres séances ou pars d'un programme structuré. Les programmes sont enregistrés sur cet appareil.</p>
+<div class="chart-wrap"><strong>Programmes prêts à l'emploi</strong><p class="panel-intro">Deux séances Full Body complémentaires, pensées pour débuter avec les machines de ta bibliothèque.</p><div class="panel-row"><select id="starterProgram" class="panel-select"><option value="fbA">Full Body A — dominante jambes & poussée</option><option value="fbB">Full Body B — dominante chaîne postérieure & tirage</option><option value="fb2">Cycle complet A + B (2 séances/semaine)</option></select><button id="loadStarter" class="subbtn primary">Ajouter au programme</button></div><p class="panel-intro">Base de départ : 2 séries par exercice, 8–12 répétitions, effort contrôlé et progression graduelle. Les charges sont à déterminer selon tes sensations.</p></div>
+<label for="programName">Nom du programme</label><input id="programName" class="panel-input" placeholder="Ex. Full Body A">
+<div class="program-ex-row program-ex-head"><span>Exercice</span><span>Séries</span><span>Répétitions</span><span>Poids (kg)</span></div>
+<div id="programRows"></div><div class="panel-row"><button id="addProgramRow" class="subbtn">+ Ajouter un exercice</button><button id="saveProgram" class="subbtn primary">Enregistrer le programme</button></div><div id="programStatus" class="data-status">Les programmes sont indépendants de ton historique Google Sheets. Le poids est indicatif et peut rester vide.</div><div id="programList" class="program-list"></div>
 </section>
 <section id="progressPanel" class="workspace-panel">
 <h2 class="panel-title">Progression</h2><p class="panel-intro">Évolution des charges et du volume à partir de ton historique Google Sheets.</p>
 <div id="sheetStatus" class="data-status">Connexion à l'historique en attente…</div><button id="refreshHistory" class="subbtn" type="button">↻ Actualiser l’historique</button>
 <div class="stats-grid"><div class="stat-card"><strong id="statSessions">—</strong><span>Séances</span></div><div class="stat-card"><strong id="statExercises">—</strong><span>Exercices enregistrés</span></div><div class="stat-card"><strong id="statVolume">—</strong><span>Volume cumulé</span></div><div class="stat-card"><strong id="statLast">—</strong><span>Dernière séance</span></div></div>
+<div class="chart-wrap"><strong>Vue globale</strong><p class="panel-intro">Tendance de ton volume d'entraînement et de ta fréquence, toutes séances confondues.</p><div class="chart-legend">Volume total par semaine (kg)</div><div id="globalVolumeChart"><p class="panel-intro">En attente des données.</p></div><div class="chart-legend">Séances par semaine</div><div id="globalSessionsChart"><p class="panel-intro">En attente des données.</p></div></div>
 <label class="fr" for="progressExercise">Exercice à analyser</label><select id="progressExercise" class="panel-select"><option value="">En attente des données…</option></select>
 <div class="chart-wrap"><div class="chart-legend">Poids utilisé (kg) par séance</div><div id="weightChart"><p class="panel-intro">Le graphique apparaîtra après la connexion.</p></div></div>
 <div class="chart-wrap"><div class="chart-legend">Volume enregistré (kg) par séance</div><div id="volumeChart"><p class="panel-intro">Le graphique apparaîtra après la connexion.</p></div></div>
@@ -166,6 +175,10 @@ function renderProgress(){
  const dates=uniqueDates(historyRows);$('statSessions').textContent=dates.length;$('statExercises').textContent=historyRows.length;
  $('statVolume').textContent=fmtNumber(historyRows.reduce((s,r)=>s+r.volume,0))+' kg';
  const last=historyRows[historyRows.length-1];$('statLast').textContent=last?last.date.toLocaleDateString('fr-FR'):'—';
+ const weeks={};historyRows.forEach(r=>{const d=new Date(r.date);const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);const key=dateKey(d);if(!weeks[key])weeks[key]={volume:0,dates:new Set()};weeks[key].volume+=r.volume;weeks[key].dates.add(dateKey(r.date))});
+ const wk=Object.keys(weeks).sort().map(k=>({date:new Date(k+'T12:00:00'),volume:weeks[k].volume,sessions:weeks[k].dates.size}));
+ drawLineChart('globalVolumeChart',wk,'volume','Volume hebdomadaire');
+ drawLineChart('globalSessionsChart',wk,'sessions','Séances par semaine');
  const names=[...new Set(historyRows.map(r=>r.exercise))].sort((a,b)=>a.localeCompare(b,'fr'));
  $('progressExercise').innerHTML=names.map(n=>'<option>'+escapeHtml(n)+'</option>').join('');
  $('progressExercise').onchange=renderExerciseProgress;renderExerciseProgress();
@@ -202,21 +215,51 @@ function renderCalendar(){
 }
 $('calPrev').addEventListener('click',()=>{calendarCursor.setMonth(calendarCursor.getMonth()-1);renderCalendar()});
 $('calNext').addEventListener('click',()=>{calendarCursor.setMonth(calendarCursor.getMonth()+1);renderCalendar()});
-function addProgramRow(){
+const starterPrograms={
+ fbA:{name:'Full Body A — jambes & poussée',items:[
+  {id:'leg-press',sets:2,reps:'8–12',weight:'',rest:'120 s',notes:'Pieds stables, amplitude confortable.'},
+  {id:'chest-press',sets:2,reps:'8–12',weight:'',rest:'90 s',notes:'Contrôle le retour.'},
+  {id:'leg-curl',sets:2,reps:'10–12',weight:'',rest:'90 s',notes:'Évite l’élan.'},
+  {id:'lat-pulldown-bar',sets:2,reps:'8–12',weight:'',rest:'90 s',notes:'Tire vers le haut de la poitrine sans te balancer.'},
+  {id:'hip-abduction',sets:2,reps:'12–15',weight:'',rest:'60–90 s',notes:'Mouvement contrôlé.'},
+  {id:'abdominal',sets:2,reps:'10–15',weight:'',rest:'60 s',notes:'Enroule le buste sans tirer sur la nuque.'}
+ ]},
+ fbB:{name:'Full Body B — chaîne postérieure & tirage',items:[
+  {id:'leg-extension',sets:2,reps:'10–12',weight:'',rest:'90 s',notes:'Ne verrouille pas brutalement les genoux.'},
+  {id:'shoulder-press',sets:2,reps:'8–12',weight:'',rest:'90 s',notes:'Garde le dos en appui.'},
+  {id:'leg-curl',sets:2,reps:'10–12',weight:'',rest:'90 s',notes:'Contrôle la phase de retour.'},
+  {id:'lat-pulldown-arms',sets:2,reps:'8–12',weight:'',rest:'90 s',notes:'Tire les coudes vers le bas sans élan.'},
+  {id:'rear-delt',sets:2,reps:'12–15',weight:'',rest:'60–90 s',notes:'Épaules basses, mouvement maîtrisé.'},
+  {id:'hip-adduction',sets:2,reps:'12–15',weight:'',rest:'60–90 s',notes:'Rapproche les jambes sans à-coup.'}
+ ]}
+};
+function addProgramRow(item={}){
  const wrap=document.createElement('div');wrap.className='program-ex-row';
- wrap.innerHTML='<select aria-label="Exercice">'+exercises.map(x=>'<option value="'+x.id+'">'+escapeHtml(x.name)+'</option>').join('')+'</select><input type="number" min="1" max="20" value="3" aria-label="Séries"><input type="text" value="8-12" aria-label="Répétitions">';
- $('programRows').appendChild(wrap);
+ wrap.innerHTML='<select aria-label="Exercice">'+exercises.map(x=>'<option value="'+x.id+'">'+escapeHtml(x.fr||x.name)+'</option>').join('')+'</select><input type="number" min="1" max="20" value="'+(item.sets||2)+'" aria-label="Nombre de séries"><input type="text" value="'+escapeHtml(item.reps||'8–12')+'" aria-label="Répétitions"><input type="number" min="0" step="0.5" placeholder="—" value="'+(item.weight??'')+'" aria-label="Poids en kilogrammes"><button type="button" class="remove-row" aria-label="Supprimer cet exercice">×</button>';
+ $('programRows').appendChild(wrap);wrap.children[0].value=item.id||exercises[0].id;
+ wrap.children[4].addEventListener('click',()=>wrap.remove());
 }
+function readProgramRows(){return [...$('programRows').children].map(r=>({id:r.children[0].value,sets:Math.max(1,Number(r.children[1].value)||1),reps:r.children[2].value.trim()||'—',weight:r.children[3].value===''?'':Math.max(0,Number(r.children[3].value)),rest:'',notes:''}))}
+function fillProgramEditor(p){$('programName').value=p.name;$('programRows').innerHTML='';p.items.forEach(it=>addProgramRow(it))}
 function renderPrograms(){
- $('programList').innerHTML=programs.map((p,i)=>'<div class="program-item"><strong>'+escapeHtml(p.name)+'</strong><span>'+p.items.map(it=>{const x=exercises.find(e=>e.id===it.id);return (x?x.name:it.id)+' · '+it.sets+' séries × '+escapeHtml(it.reps)}).join('<br>')+'</span><div class="panel-row" style="margin-top:8px"><button class="subbtn" data-load-program="'+i+'">Charger dans l’éditeur</button><button class="subbtn" data-delete-program="'+i+'">Supprimer</button></div></div>').join('')||'<p class="panel-intro">Aucun programme enregistré pour le moment.</p>';
+ $('programList').innerHTML=programs.map((p,i)=>'<div class="program-item"><strong>'+escapeHtml(p.name)+'</strong><span>'+p.items.map(it=>{const x=exercises.find(e=>e.id===it.id);return (x?x.fr:x?x.name:it.id)+' · '+it.sets+' × '+escapeHtml(it.reps)+(it.weight!==''&&it.weight!==undefined?' · '+escapeHtml(it.weight)+' kg':' · poids à définir')}).join('<br>')+'</span><div class="panel-row" style="margin-top:8px"><button class="subbtn" data-load-program="'+i+'">Modifier</button><button class="subbtn" data-delete-program="'+i+'">Supprimer</button></div></div>').join('')||'<p class="panel-intro">Aucun programme enregistré pour le moment.</p>';
  $('programList').querySelectorAll('[data-delete-program]').forEach(b=>b.addEventListener('click',()=>{programs.splice(+b.dataset.deleteProgram,1);store('gymLibraryPrograms',programs);renderPrograms()}));
- $('programList').querySelectorAll('[data-load-program]').forEach(b=>b.addEventListener('click',()=>{const p=programs[+b.dataset.loadProgram];$('programName').value=p.name;$('programRows').innerHTML='';p.items.forEach(it=>{addProgramRow();const row=$('programRows').lastElementChild;row.children[0].value=it.id;row.children[1].value=it.sets;row.children[2].value=it.reps})}));
+ $('programList').querySelectorAll('[data-load-program]').forEach(b=>b.addEventListener('click',()=>fillProgramEditor(programs[+b.dataset.loadProgram])));
 }
-$('addProgramRow').addEventListener('click',addProgramRow);
+$('loadStarter').addEventListener('click',()=>{
+ const choice=$('starterProgram').value;
+ if(choice==='fb2'){
+  ['fbA','fbB'].forEach(k=>{const p=starterPrograms[k];if(!programs.some(x=>x.name===p.name))programs.push(JSON.parse(JSON.stringify(p)))});
+  store('gymLibraryPrograms',programs);renderPrograms();$('programStatus').textContent='Cycle Full Body A + B ajouté à tes programmes.';
+ }else{const p=JSON.parse(JSON.stringify(starterPrograms[choice]));fillProgramEditor(p);$('programStatus').textContent='Programme chargé dans l’éditeur. Ajuste les exercices et les charges avant de l’enregistrer.'}
+});
+$('addProgramRow').addEventListener('click',()=>addProgramRow());
 $('saveProgram').addEventListener('click',()=>{
- const name=$('programName').value.trim(),items=[...$('programRows').children].map(r=>({id:r.children[0].value,sets:Math.max(1,Number(r.children[1].value)||1),reps:r.children[2].value.trim()||'—'}));
+ const name=$('programName').value.trim(),items=readProgramRows();
  if(!name||!items.length){$('programStatus').textContent='Ajoute un nom et au moins un exercice.';return}
- programs.push({name,items});store('gymLibraryPrograms',programs);$('programName').value='';$('programRows').innerHTML='';addProgramRow();$('programStatus').textContent='Programme enregistré sur cet appareil.';renderPrograms();
+ const existing=programs.findIndex(p=>p.name===name);
+ if(existing>=0)programs[existing]={name,items};else programs.push({name,items});
+ store('gymLibraryPrograms',programs);$('programName').value='';$('programRows').innerHTML='';addProgramRow();$('programStatus').textContent='Programme enregistré sur cet appareil.';renderPrograms();
 });
 addProgramRow();renderPrograms();renderCalendar();$('refreshHistory').addEventListener('click',loadHistory);loadHistory();
 
