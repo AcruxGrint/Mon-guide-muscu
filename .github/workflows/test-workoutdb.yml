@@ -1,0 +1,42 @@
+name: Test WorkoutDB API
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test authenticated WorkoutDB search
+        env:
+          WORKOUTDB_API_KEY: ${{ secrets.WORKOUTDB_API_KEY }}
+        run: |
+          node <<'NODE'
+          async function main() {
+            const key = process.env.WORKOUTDB_API_KEY;
+            if (!key) throw new Error('Secret WORKOUTDB_API_KEY is missing or empty.');
+            const url = 'https://api.work-out-db.com/v1/exercises/search?q=leg%20press&limit=2';
+            const response = await fetch(url, { headers: { 'X-API-Key': key, 'Accept': 'application/json' } });
+            const raw = await response.text();
+            let body = null;
+            try { body = JSON.parse(raw); } catch {}
+            console.log('WorkoutDB search HTTP status:', response.status);
+            if (!response.ok) {
+              const code = body?.error?.code ?? body?.code ?? 'No structured error code';
+              console.log('API error:', String(code).slice(0, 160));
+              throw new Error('Authenticated API request failed; key value was not logged.');
+            }
+            const data = body?.data;
+            const rows = Array.isArray(data) ? data : (Array.isArray(data?.items) ? data.items : []);
+            console.log('Authenticated API request succeeded.');
+            console.log('Exercises returned:', rows.length);
+            if (rows[0]) {
+              console.log('First result name:', rows[0].name ?? rows[0].slug ?? '(name field absent)');
+              console.log('Available result fields:', Object.keys(rows[0]).join(', '));
+            } else {
+              console.log('Response top-level fields:', Object.keys(body ?? {}).join(', '));
+            }
+            console.log('Secret value was not displayed.');
+          }
+          main().catch(error => { console.error(error.message); process.exit(1); });
+          NODE
