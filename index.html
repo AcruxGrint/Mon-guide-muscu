@@ -98,26 +98,6 @@ const illustrationFrames={};
 
 // Illustrations intégrées localement dans la page : elles ne dépendent plus d'un CDN externe.
 const illustrations={};
-// Illustrations vectorielles originales Everkinetic, via Wikimedia Commons (CC BY-SA 3.0).
-const commonsFile = name => "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(name).replace(/%20/g,"_");
-Object.assign(illustrations, {
-  "leg-extension": commonsFile("Leg extensions 1.svg"),
-  "leg-curl": commonsFile("Seated leg curl 1.svg"),
-  "hip-adduction": commonsFile("Hip adduction 1.svg"),
-  "biceps-curl": commonsFile("Bicep curl with machine 1.svg"),
-  "pec-fly": commonsFile("Butterfly machine 1.svg"),
-  "chest-press": commonsFile("Machine bench press 1.svg"),
-  "shoulder-press": commonsFile("Seated shoulder press machine 1.svg")
-});
-Object.assign(illustrationFrames, {
-  "leg-extension": [commonsFile("Leg extensions 1.svg"), commonsFile("Leg extensions 2.svg")],
-  "leg-curl": [commonsFile("Seated leg curl 1.svg"), commonsFile("Seated leg curl 2.svg")],
-  "hip-adduction": [commonsFile("Hip adduction 1.svg"), commonsFile("Hip adduction 2.svg")],
-  "biceps-curl": [commonsFile("Bicep curl with machine 1.svg"), commonsFile("Bicep curl with machine 2.svg")],
-  "pec-fly": [commonsFile("Butterfly machine 1.svg"), commonsFile("Butterfly machine 2.svg")],
-  "chest-press": [commonsFile("Machine bench press 1.svg"), commonsFile("Machine bench press 2.svg")],
-  "shoulder-press": [commonsFile("Seated shoulder press machine 1.svg"), commonsFile("Seated shoulder press machine 2.svg")]
-});
 // Médias hébergés dans le dépôt : aucun chargement depuis un site tiers.
 Object.assign(illustrations, {
   "abdominal":"assets/exercises/seated-ab-crunch-with-cable-1.png",
