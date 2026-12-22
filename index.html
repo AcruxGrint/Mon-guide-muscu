@@ -61,7 +61,7 @@
 <div class="calendar-head"><button id="calPrev" aria-label="Mois précédent">‹</button><strong id="calMonth"></strong><button id="calNext" aria-label="Mois suivant">›</button></div>
 <div class="calendar-grid" id="calendarGrid"></div><div id="calendarSessions" class="session-list"></div>
 </section></main>
-<footer>Gym Library · Bibliothèque d’exercices<br><span class="visual-credit">Illustrations : dessins Everkinetic hébergés sur Wikimedia Commons · CC BY-SA 3.0 <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">licence</a>. Autres dessins Everkinetic : <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">source</a> · CC BY-SA 4.0. Icônes cardio et machines spécifiques : créations originales pour cette bibliothèque.</span></footer>
+<footer>Gym Library · Bibliothèque d’exercices<br><span class="visual-credit">Illustrations : dessins originaux Everkinetic, hébergés localement · CC BY-SA 4.0 · <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">source et licence</a>. Icônes cardio et machines spécifiques : créations originales pour cette bibliothèque.</span></footer>
 <div id="backdrop" class="backdrop" role="dialog" aria-modal="true"><article class="modal"><div class="modalhead"><div><div id="modalCat" class="eyebrow"></div><h2 id="modalTitle"></h2><div id="modalFr" class="fr"></div></div><button id="close" class="close" aria-label="Fermer">×</button></div><div id="hero" class="hero"><div class="media-empty"><strong>Démo du mouvement</strong><span>Une animation sera affichée ici lorsqu’un GIF correspondant exactement à cet exercice sera disponible.</span></div></div><div class="label">MUSCLES SOLLICITÉS</div><p id="muscles"></p><div class="label">RÉGLAGE ET POSITION DE DÉPART</div><p id="setup"></p><div class="label">ÉTAPES DU MOUVEMENT</div><p id="steps"></p><div class="label">RESPIRATION</div><p id="breathing"></p><div class="label">POINTS DE VIGILANCE</div><p id="cautions"></p><div class="label">MES NOTES</div><textarea id="note" class="note" placeholder="Réglage, charge, sensations…"></textarea><button id="save" class="save">Enregistrer ma note</button><span id="status" class="status"></span><div style="margin-top:12px"><button id="modalFav" class="fav">☆ Ajouter aux favoris</button></div></article></div>
 <script>
 'use strict';
@@ -98,27 +98,6 @@ const illustrationFrames={};
 
 // Illustrations intégrées localement dans la page : elles ne dépendent plus d'un CDN externe.
 const illustrations={};
-// Dessins Everkinetic publiés sur Wikimedia Commons (CC BY-SA 3.0).
-// Les noms de fichiers sont conservés tels qu'ils apparaissent sur Commons.
-const commonsFile = name => "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(name).replace(/%20/g,"_");
-Object.assign(illustrations, {
-  "leg-extension": commonsFile("Leg extensions 1.svg"),
-  "leg-curl": commonsFile("Seated leg curl 1.svg"),
-  "hip-adduction": commonsFile("Hip adduction 1.svg"),
-  "biceps-curl": commonsFile("Bicep curl with machine 1.svg"),
-  "pec-fly": commonsFile("Butterfly machine 1.svg"),
-  "chest-press": commonsFile("Machine bench press 1.svg"),
-  "shoulder-press": commonsFile("Seated shoulder press machine 1.svg")
-});
-Object.assign(illustrationFrames, {
-  "leg-extension": [commonsFile("Leg extensions 1.svg"), commonsFile("Leg extensions 2.svg")],
-  "leg-curl": [commonsFile("Seated leg curl 1.svg"), commonsFile("Seated leg curl 2.svg")],
-  "hip-adduction": [commonsFile("Hip adduction 1.svg"), commonsFile("Hip adduction 2.svg")],
-  "biceps-curl": [commonsFile("Bicep curl with machine 1.svg"), commonsFile("Bicep curl with machine 2.svg")],
-  "pec-fly": [commonsFile("Butterfly machine 1.svg"), commonsFile("Butterfly machine 2.svg")],
-  "chest-press": [commonsFile("Machine bench press 1.svg"), commonsFile("Machine bench press 2.svg")],
-  "shoulder-press": [commonsFile("Seated shoulder press machine 1.svg"), commonsFile("Seated shoulder press machine 2.svg")]
-});
 // Médias hébergés dans le dépôt : aucun chargement depuis un site tiers.
 Object.assign(illustrations, {
   "abdominal":"assets/exercises/seated-ab-crunch-with-cable-1.png",
