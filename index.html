@@ -1,1 +1,210 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111318">
+  <title>Gym Library — Ma bibliothèque</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg:#111318; --panel:#1a1d25; --panel2:#222631;
+      --line:#303542; --text:#f4f5f7; --muted:#a5abba;
+      --accent:#b7a2ff; --accent2:#8d72ec;
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; background:var(--bg); color:var(--text);
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      min-height:100vh;
+    }
+    header { padding:25px 18px 18px; max-width:900px; margin:auto; }
+    .eyebrow { color:var(--accent); font-size:.72rem; font-weight:800; letter-spacing:.16em; }
+    h1 { margin:7px 0 5px; font-size:1.8rem; letter-spacing:-.04em; }
+    .subtitle { color:var(--muted); margin:0; font-size:.9rem; }
+    main { max-width:900px; margin:auto; padding:0 16px 42px; }
+    .search-wrap { position:relative; margin:8px 0 14px; }
+    .search-wrap span { position:absolute; left:14px; top:12px; color:var(--muted); }
+    input[type=search] {
+      width:100%; border:1px solid var(--line); background:var(--panel);
+      color:var(--text); border-radius:14px; padding:13px 14px 13px 42px;
+      font:inherit; outline:none;
+    }
+    input:focus { border-color:var(--accent2); }
+    .filters { display:flex; gap:8px; overflow-x:auto; padding:2px 0 12px; scrollbar-width:thin; }
+    .filter {
+      flex:0 0 auto; border:1px solid var(--line); color:var(--muted);
+      background:var(--panel); border-radius:999px; padding:8px 13px; font:inherit;
+      font-size:.82rem; cursor:pointer;
+    }
+    .filter.active { color:#171321; background:var(--accent); border-color:var(--accent); font-weight:750; }
+    .result-line { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:8px 2px 12px; color:var(--muted); font-size:.8rem; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; }
+    .card {
+      background:var(--panel); border:1px solid var(--line); border-radius:16px;
+      overflow:hidden; min-width:0; cursor:pointer; transition:border-color .15s, transform .15s;
+    }
+    .card:active { transform:scale(.985); }
+    .card:hover { border-color:#655a85; }
+    .visual {
+      height:118px; display:grid; place-items:center; position:relative;
+      background:linear-gradient(145deg,#292d38,#20232c);
+      border-bottom:1px solid var(--line);
+    }
+    .visual .machine { font-size:2.5rem; opacity:.9; }
+    .visual .number { position:absolute; left:10px; top:9px; color:#c8cbd4; font-size:.68rem; background:#111318aa; padding:4px 7px; border-radius:7px; }
+    .visual .todo { position:absolute; right:8px; bottom:8px; color:#c6bddf; font-size:.62rem; }
+    .card-body { padding:11px 11px 12px; }
+    .card h2 { font-size:.93rem; margin:0 0 4px; line-height:1.25; }
+    .translation { color:var(--muted); font-size:.76rem; line-height:1.35; min-height:1.1em; }
+    .tag { display:inline-block; margin-top:9px; color:#d5caff; background:#39304f; border-radius:6px; padding:4px 7px; font-size:.66rem; }
+    .empty { color:var(--muted); text-align:center; padding:35px 10px; display:none; }
+    .modal-backdrop {
+      position:fixed; inset:0; z-index:5; background:#000b; display:none;
+      align-items:flex-end; justify-content:center; padding:12px;
+    }
+    .modal-backdrop.open { display:flex; }
+    .modal {
+      width:min(100%,560px); max-height:88vh; overflow:auto; background:var(--panel);
+      border:1px solid var(--line); border-radius:22px; padding:18px; box-shadow:0 20px 70px #0008;
+    }
+    .modal-top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+    .modal h2 { margin:0 0 5px; font-size:1.25rem; }
+    .modal .close { border:0; color:var(--text); background:var(--panel2); border-radius:50%; width:36px; height:36px; font-size:1.2rem; cursor:pointer; }
+    .modal-visual { margin:16px 0; height:160px; border-radius:14px; display:grid; place-items:center; background:linear-gradient(145deg,#292d38,#20232c); font-size:3.3rem; }
+    .section-label { color:var(--accent); font-size:.7rem; font-weight:800; letter-spacing:.12em; margin:17px 0 6px; }
+    .modal p { color:#d9dbe2; font-size:.9rem; line-height:1.55; margin:0; }
+    .notice { margin-top:15px; padding:11px 12px; border:1px solid #554b70; background:#292438; border-radius:12px; color:#d8cff4; font-size:.8rem; line-height:1.45; }
+    footer { max-width:900px; margin:auto; padding:0 16px 25px; color:#777f90; font-size:.72rem; text-align:center; }
+    @media(min-width:620px) {
+      header { padding-top:36px; }
+      .grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+      .visual { height:145px; }
+      .modal-backdrop { align-items:center; }
+    }
+    @media(min-width:850px) { .grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="eyebrow">SQUARE GYM · BIBLIOTHÈQUE PERSONNELLE</div>
+    <h1>Gym Library</h1>
+    <p class="subtitle">Retrouve tes machines et prépare tes séances à ton rythme.</p>
+  </header>
 
+  <main>
+    <div class="search-wrap">
+      <span>⌕</span>
+      <input id="search" type="search" placeholder="Rechercher un exercice ou un muscle…" autocomplete="off" aria-label="Rechercher un exercice">
+    </div>
+    <nav class="filters" id="filters" aria-label="Filtrer par catégorie"></nav>
+    <div class="result-line">
+      <span id="count">18 exercices</span>
+      <span>Appuie sur une carte pour ouvrir sa fiche</span>
+    </div>
+    <section class="grid" id="exerciseGrid" aria-live="polite"></section>
+    <div class="empty" id="empty">Aucun exercice ne correspond à ta recherche.</div>
+  </main>
+  <footer>Version 1 · Bibliothèque personnelle · Les fiches seront complétées progressivement.</footer>
+
+  <div class="modal-backdrop" id="backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <article class="modal">
+      <div class="modal-top">
+        <div>
+          <div class="eyebrow" id="modalCategory">MACHINE</div>
+          <h2 id="modalTitle"></h2>
+          <div class="translation" id="modalTranslation"></div>
+        </div>
+        <button class="close" id="closeModal" aria-label="Fermer">×</button>
+      </div>
+      <div class="modal-visual" id="modalVisual">🏋️</div>
+      <div class="section-label">MOUVEMENT</div>
+      <p id="modalDescription">La description détaillée de cet exercice sera ajoutée dans une prochaine version.</p>
+      <div class="section-label">CONSEILS ET RÉGLAGES</div>
+      <p id="modalTips">Les réglages précis dépendront du modèle de machine présent dans ta salle. On complètera cette fiche ensemble.</p>
+      <div class="notice" id="modalNote">Illustration à ajouter : cette zone accueillera une image propre à la machine.</div>
+    </article>
+  </div>
+
+  <script>
+    const exercises = [
+      {id:"abdominal",name:"Abdominal",fr:"Crunch à la machine",abbr:"A",category:"Abdominaux",muscles:"Abdominaux",icon:"🧍",description:"Flexion contrôlée du tronc pour rapprocher la cage thoracique du bassin.",tips:"Garde le mouvement fluide et évite de tirer avec les bras ou de donner un à-coup."},
+      {id:"hip-abduction",name:"Hip Abduction",fr:"Abduction des hanches",abbr:"Habd",category:"Jambes & fessiers",muscles:"Fessiers, moyen fessier",icon:"🦵",description:"Écarter les genoux contre la résistance de la machine.",tips:"Reste stable contre le dossier et contrôle le retour sans laisser les poids retomber."},
+      {id:"hip-adduction",name:"Hip Adduction",fr:"Adduction des hanches",abbr:"Hadd",category:"Jambes & fessiers",muscles:"Adducteurs",icon:"🦵",description:"Rapprocher les jambes contre la résistance de la machine.",tips:"Effectue le mouvement sans élan et contrôle l'ouverture au retour."},
+      {id:"biceps-curl",name:"Biceps Curl",fr:"Curl biceps",abbr:"Bc",category:"Bras",muscles:"Biceps",icon:"💪",description:"Fléchir les coudes pour ramener les poignées vers soi.",tips:"Garde les bras en appui et évite de décoller les épaules ou de balancer le buste."},
+      {id:"rameur",name:"Rameur",fr:"Rameur",abbr:"R",category:"Cardio",muscles:"Jambes, dos, bras",icon:"🚣",description:"Mouvement de rame coordonné : poussée des jambes, ouverture du buste, puis tirage des bras.",tips:"Au retour, fais l'ordre inverse : bras, buste, puis jambes. Garde le mouvement régulier."},
+      {id:"climbmill",name:"ClimbMill",fr:"Escalier / montées de marches",abbr:"Cm",category:"Cardio",muscles:"Jambes, fessiers",icon:"🪜",description:"Monter les marches en continu sur l'escalier motorisé.",tips:"Commence lentement et évite de te suspendre aux poignées."},
+      {id:"velo-elliptique",name:"Vélo elliptique",fr:"Vélo elliptique",abbr:"Ve",category:"Cardio",muscles:"Jambes, fessiers, haut du corps selon les poignées",icon:"🚴",description:"Pédaler en suivant une trajectoire elliptique, avec ou sans les poignées mobiles.",tips:"Garde les pieds posés et adopte une résistance qui te permet de rester fluide."},
+      {id:"velo-spinning",name:"Vélo spinning",fr:"Vélo de biking",abbr:"Vs",category:"Cardio",muscles:"Quadriceps, ischio-jambiers, fessiers, mollets",icon:"🚴",description:"Pédaler sur un vélo stationnaire avec une résistance réglable.",tips:"Ajuste la selle et le guidon avant de commencer. Pédale sans rebondir sur la selle."},
+      {id:"shoulder-press",name:"Shoulder Press",fr:"Développé épaules",abbr:"Sp",category:"Épaules",muscles:"Deltoïdes, triceps",icon:"🏋️",description:"Pousser les poignées vers le haut, puis revenir lentement à la position de départ.",tips:"Ajuste le siège pour que les poignées soient à une hauteur confortable, autour des épaules."},
+      {id:"lat-pulldown-arms",name:"Lat Pulldown — bras indépendants",fr:"Tirage vertical à bras indépendants",abbr:"Lpa",category:"Dos",muscles:"Grand dorsal, biceps",icon:"🏋️",description:"Sur la machine à deux bras indépendants, tirer les poignées vers le bas de façon contrôlée.",tips:"Garde le buste stable et les épaules basses. Évite de donner de l'élan."},
+      {id:"lat-pulldown-bar",name:"Lat Pulldown — barre",fr:"Tirage vertical à la barre",abbr:"Lap",category:"Dos",muscles:"Grand dorsal, biceps",icon:"🏋️",description:"À la poulie haute, tirer la barre vers le haut de la poitrine en gardant le buste stable.",tips:"Privilégie le tirage devant toi, sans amener la barre derrière la nuque. Ne balance pas le buste."},
+      {id:"leg-curl",name:"Leg Curl",fr:"Flexion des jambes",abbr:"Lc",category:"Jambes & fessiers",muscles:"Ischio-jambiers",icon:"🦵",description:"Fléchir les genoux contre le rouleau de résistance, puis revenir lentement.",tips:"Place l'axe de rotation de la machine au niveau du genou et règle le rouleau confortablement."},
+      {id:"leg-press",name:"Leg Press",fr:"Presse à jambes",abbr:"Lpr",category:"Jambes & fessiers",muscles:"Quadriceps, fessiers, ischio-jambiers",icon:"🦵",description:"Pousser la plateforme avec les pieds, puis fléchir les genoux de manière contrôlée.",tips:"Garde les pieds bien en appui et les genoux dans l'axe des pieds. Ne verrouille pas brutalement les genoux."},
+      {id:"leg-extension",name:"Leg Extension",fr:"Extension des jambes",abbr:"Le",category:"Jambes & fessiers",muscles:"Quadriceps",icon:"🦵",description:"Tendre les jambes contre le rouleau, puis redescendre lentement.",tips:"Ajuste le dossier et le rouleau pour que l'axe de la machine corresponde au genou."},
+      {id:"pec-fly",name:"Pec Fly",fr:"Écarté à la machine",abbr:"Pf",category:"Poitrine",muscles:"Pectoraux",icon:"🏋️",description:"Rapprocher les bras devant soi contre la résistance, puis revenir lentement.",tips:"Garde les épaules basses et évite de forcer l'amplitude si tu ressens une gêne."},
+      {id:"rear-delt",name:"Rear Delt",fr:"Oiseau à la machine",abbr:"Rd",category:"Épaules",muscles:"Arrière des épaules, haut du dos",icon:"🏋️",description:"Ouvrir les bras vers l'arrière contre la résistance de la machine.",tips:"Garde le buste stable et évite de hausser les épaules."},
+      {id:"chest-press",name:"Chest Press",fr:"Développé poitrine",abbr:"Cp",category:"Poitrine",muscles:"Pectoraux, triceps, deltoïdes antérieurs",icon:"🏋️",description:"Pousser les poignées devant soi, puis revenir lentement.",tips:"Ajuste le siège pour que les poignées soient à peu près au niveau de la poitrine."},
+      {id:"triceps-press",name:"Triceps Press",fr:"Poussée triceps à la machine",abbr:"Tp",category:"Bras",muscles:"Triceps",icon:"💪",description:"Pousser les poignées vers le bas ou tendre les bras selon le modèle de machine.",tips:"Garde les épaules stables et contrôle le retour. Le geste exact sera précisé avec une photo de ta machine."}
+    ];
+
+    const categories = ["Tous", "Jambes & fessiers", "Dos", "Poitrine", "Épaules", "Bras", "Abdominaux", "Cardio"];
+    let activeCategory = "Tous";
+    const grid = document.getElementById("exerciseGrid");
+    const search = document.getElementById("search");
+    const count = document.getElementById("count");
+    const empty = document.getElementById("empty");
+
+    function renderFilters() {
+      const holder = document.getElementById("filters");
+      holder.innerHTML = categories.map(cat =>
+        `<button class="filter ${cat===activeCategory?"active":""}" data-category="${cat}">${cat}</button>`
+      ).join("");
+      holder.querySelectorAll("button").forEach(button => button.addEventListener("click", () => {
+        activeCategory = button.dataset.category; renderFilters(); render();
+      }));
+    }
+
+    function render() {
+      const q = search.value.trim().toLocaleLowerCase("fr");
+      const visible = exercises.filter(ex => {
+        const matchesCategory = activeCategory === "Tous" || ex.category === activeCategory;
+        const haystack = `${ex.name} ${ex.fr} ${ex.muscles} ${ex.abbr} ${ex.category}`.toLocaleLowerCase("fr");
+        return matchesCategory && haystack.includes(q);
+      });
+      count.textContent = `${visible.length} exercice${visible.length>1?"s":""}`;
+      empty.style.display = visible.length ? "none" : "block";
+      grid.innerHTML = visible.map((ex, index) => `
+        <article class="card" tabindex="0" role="button" data-id="${ex.id}" aria-label="Ouvrir ${ex.name}">
+          <div class="visual"><span class="number">${String(exercises.indexOf(ex)+1).padStart(2,"0")}</span><span class="machine">${ex.icon}</span><span class="todo">image à ajouter</span></div>
+          <div class="card-body"><h2>${ex.name}</h2><div class="translation">${ex.fr}</div><span class="tag">${ex.category}</span></div>
+        </article>`).join("");
+      grid.querySelectorAll(".card").forEach(card => {
+        const open = () => showExercise(card.dataset.id);
+        card.addEventListener("click", open);
+        card.addEventListener("keydown", e => { if(e.key==="Enter" || e.key===" ") { e.preventDefault(); open(); } });
+      });
+    }
+
+    function showExercise(id) {
+      const ex = exercises.find(item => item.id === id);
+      if (!ex) return;
+      document.getElementById("modalCategory").textContent = `${ex.category.toUpperCase()} · ${ex.abbr}`;
+      document.getElementById("modalTitle").textContent = ex.name;
+      document.getElementById("modalTranslation").textContent = ex.fr;
+      document.getElementById("modalVisual").textContent = ex.icon;
+      document.getElementById("modalDescription").textContent = ex.description;
+      document.getElementById("modalTips").textContent = ex.tips;
+      document.getElementById("modalNote").textContent = `Muscles principalement sollicités : ${ex.muscles}. Illustration détaillée et réglages exacts à ajouter.`;
+      document.getElementById("backdrop").classList.add("open");
+      document.getElementById("closeModal").focus();
+    }
+    function closeModal() { document.getElementById("backdrop").classList.remove("open"); }
+    search.addEventListener("input", render);
+    document.getElementById("closeModal").addEventListener("click", closeModal);
+    document.getElementById("backdrop").addEventListener("click", e => { if(e.target.id==="backdrop") closeModal(); });
+    document.addEventListener("keydown", e => { if(e.key==="Escape") closeModal(); });
+    renderFilters(); render();
+  </script>
+</body>
+</html>
