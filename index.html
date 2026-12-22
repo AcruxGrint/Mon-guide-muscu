@@ -31,8 +31,8 @@
 .program-ex-row select,.program-ex-row input{min-width:0;width:100%;background:#12151b;border:1px solid var(--line);border-radius:8px;color:white;padding:8px;font:inherit;font-size:.78rem}
 @media(min-width:620px){.stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.calendar-cell{min-height:48px}.workspace-tabs button{font-size:.88rem}}
 
-.program-ex-head{color:var(--muted);font-size:.68rem;font-weight:700;margin:10px 0 4px;display:grid;grid-template-columns:minmax(0,1fr) 48px 66px 68px;gap:5px}
-.program-ex-row{grid-template-columns:minmax(0,1fr) 48px 66px 68px;gap:5px;margin:6px 0}
+.program-ex-head{color:var(--muted);font-size:.68rem;font-weight:700;margin:10px 0 4px;display:grid;grid-template-columns:minmax(0,1fr) 40px 56px 60px 22px;gap:5px}
+.program-ex-row{grid-template-columns:minmax(0,1fr) 40px 56px 60px 22px;gap:5px;margin:6px 0}
 .program-ex-row select,.program-ex-row input{padding:8px 5px;font-size:.74rem}
 .program-ex-row .remove-row{background:transparent;border:0;color:#e39a9a;font-size:1rem;padding:4px}
 @media(min-width:620px){.program-ex-head,.program-ex-row{grid-template-columns:minmax(0,1fr) 65px 85px 90px 34px}}
@@ -178,19 +178,19 @@ function renderProgress(){
  const weeks={};historyRows.forEach(r=>{const d=new Date(r.date);const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);const key=dateKey(d);if(!weeks[key])weeks[key]={volume:0,dates:new Set()};weeks[key].volume+=r.volume;weeks[key].dates.add(dateKey(r.date))});
  const wk=Object.keys(weeks).sort().map(k=>({date:new Date(k+'T12:00:00'),volume:weeks[k].volume,sessions:weeks[k].dates.size}));
  drawLineChart('globalVolumeChart',wk,'volume','Volume hebdomadaire');
- drawLineChart('globalSessionsChart',wk,'sessions','Séances par semaine');
+ drawLineChart('globalSessionsChart',wk,'sessions','Séances par semaine','séances');
  const names=[...new Set(historyRows.map(r=>r.exercise))].sort((a,b)=>a.localeCompare(b,'fr'));
  $('progressExercise').innerHTML=names.map(n=>'<option>'+escapeHtml(n)+'</option>').join('');
  $('progressExercise').onchange=renderExerciseProgress;renderExerciseProgress();
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function drawLineChart(target,rows,key,label){
+function drawLineChart(target,rows,key,label,unit='kg'){
  if(!rows.length){$(target).innerHTML='<p class="panel-intro">Pas encore de données pour cet exercice.</p>';return}
  const vals=rows.map(r=>r[key]);const max=Math.max(...vals,1),min=Math.min(0,...vals),w=600,h=210,p=35;
  const pts=vals.map((v,i)=>({x:p+(rows.length===1?(w-2*p)/2:i*(w-2*p)/(rows.length-1)),y:h-p-(v-min)/(max-min||1)*(h-2*p)}));
  const poly=pts.map(pt=>pt.x+','+pt.y).join(' ');
  const labels=rows.map(r=>r.date.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}));
- $(target).innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+label+'"><line x1="'+p+'" y1="'+(h-p)+'" x2="'+(w-p)+'" y2="'+(h-p)+'" stroke="#596174"/><polyline points="'+poly+'" fill="none" stroke="#b9a5ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+pts.map((pt,i)=>'<circle cx="'+pt.x+'" cy="'+pt.y+'" r="4" fill="#e0d7ff"><title>'+labels[i]+' : '+fmtNumber(vals[i])+'</title></circle>').join('')+'<text x="'+p+'" y="17" fill="#aab1c0" font-size="12">'+fmtNumber(max)+' kg</text><text x="'+p+'" y="'+(h-5)+'" fill="#aab1c0" font-size="12">'+(labels[0]||'')+'</text><text x="'+(w-p)+'" y="'+(h-5)+'" fill="#aab1c0" font-size="12" text-anchor="end">'+(labels[labels.length-1]||'')+'</text></svg>';
+ $(target).innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+label+'"><line x1="'+p+'" y1="'+(h-p)+'" x2="'+(w-p)+'" y2="'+(h-p)+'" stroke="#596174"/><polyline points="'+poly+'" fill="none" stroke="#b9a5ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+pts.map((pt,i)=>'<circle cx="'+pt.x+'" cy="'+pt.y+'" r="4" fill="#e0d7ff"><title>'+labels[i]+' : '+fmtNumber(vals[i])+'</title></circle>').join('')+'<text x="'+p+'" y="17" fill="#aab1c0" font-size="12">'+fmtNumber(max)+' '+unit+'</text><text x="'+p+'" y="'+(h-5)+'" fill="#aab1c0" font-size="12">'+(labels[0]||'')+'</text><text x="'+(w-p)+'" y="'+(h-5)+'" fill="#aab1c0" font-size="12" text-anchor="end">'+(labels[labels.length-1]||'')+'</text></svg>';
 }
 function renderExerciseProgress(){
  const name=$('progressExercise').value;if(!name)return;
