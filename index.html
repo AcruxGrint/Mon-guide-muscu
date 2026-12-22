@@ -20,12 +20,13 @@ nav{display:flex;gap:6px;position:sticky;top:0;background:var(--bg);padding:8px 
 nav button{flex:1;padding:8px 2px}
 .grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 .ex{padding:0;overflow:hidden;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px}
-.ex .ph{height:140px;display:flex;align-items:center;justify-content:center;background:#e8e4f3;font-size:2.8rem;color:var(--a)}
+.ex img{width:100%;height:180px;object-fit:cover;background:#eaeaea;display:block}
 .ex span{display:block;padding:10px;font-weight:600}
 .ex small,.mut{color:var(--mut)}
 .ex small{display:block;font-weight:400;margin-top:2px}
 .box{background:var(--card);border-left:4px solid var(--a);padding:10px 14px;margin:10px 0}
-dialog{width:min(95%,520px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px}
+dialog{width:min(95%,520px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px}
+dialog img{width:100%;border-radius:8px;background:#eaeaea}
 dialog::backdrop{background:#000c}
 #timer{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:3px solid var(--hot);padding:10px;text-align:center;z-index:3;transition:background .25s,color .25s}
 #timer.done{background:var(--hot);color:#fff}
@@ -69,7 +70,7 @@ label{display:block;margin:8px 0 4px}
 
 <section id="stats" hidden>
   <div class="box">
-    <b>Méthode recommandée (la plus simple) :</b><br>
+    <b>Méthode recommandée :</b><br>
     Dans Google Sheets → <b>Fichier → Télécharger → Valeurs séparées par des virgules (.csv)</b><br>
     Puis choisis le fichier ci-dessous.
     <br><br>
@@ -77,21 +78,17 @@ label{display:block;margin:8px 0 4px}
       <input type="file" id="file" accept=".csv,text/csv">
     </label>
   </div>
-
   <div class="box">
-    <b>Méthode alternative (si tu as l’option « Publier sur le web ») :</b><br>
-    Fichier → Partager → Publier sur le web → onglet « Historique » → format CSV → publier → copier le lien.
-    <input id="url" type="url" placeholder="Lien CSV publié (optionnel)">
+    <b>Alternative (si tu as « Publier sur le web ») :</b><br>
+    <input id="url" type="url" placeholder="Lien CSV publié">
     <button id="load">Charger depuis le lien</button>
   </div>
-
   <p id="msg" class="mut"></p>
   <div id="out"></div>
 </section>
 
 <dialog id="dlg"></dialog>
-
-<p class="mut"><small>Illustrations simplifiées.</small></p>
+<p class="mut"><small>GIFs : ExerciseGymGifsDB (source libre via jsDelivr).</small></p>
 
 <div id="timer">
   <span id="clock">0:00</span>
@@ -103,96 +100,90 @@ label{display:block;margin:8px 0 4px}
 </div>
 
 <script>
+const BASE = "https://cdn.jsdelivr.net/gh/JahelCuadrado/ExerciseGymGifsDB@v1.1.0";
+
 const E = [
-  {i:0, n:'Abdominal', ab:'A', m:'Abdominaux', d:'Enroule le buste en rapprochant les coudes des genoux.', c:'Hanches immobiles, ne tire pas avec les bras. Expire en descendant.', cardio:false},
-  {i:1, n:'Hip Abduction', ab:'Habd', m:'Moyen fessier, petit fessier', d:'Écarte les cuisses contre la résistance, puis reviens lentement.', c:'Dos calé, pas d’élan, marque un temps en position ouverte.', cardio:false},
-  {i:2, n:'Hip Adduction', ab:'Hadd', m:'Adducteurs', d:'Rapproche les cuisses, puis contrôle l’ouverture.', c:'Commence léger avec une amplitude confortable.', cardio:false},
-  {i:3, n:'Biceps Curl', ab:'Bc', m:'Biceps, avant-bras', d:'Fléchis les coudes, puis redescends sans verrouiller brutalement.', c:'Bras collés au pupitre, épaules basses.', cardio:false},
-  {i:4, n:'Rameur', ab:'R', m:'Jambes, fessiers, dos, bras', d:'Pousse avec les jambes, ouvre le buste, puis tire avec les bras.', c:'Retour dans l’ordre inverse : bras, buste, jambes. Dos droit.', cardio:true},
-  {i:5, n:'ClimbMill', ab:'Cm', m:'Fessiers, quadriceps, mollets', d:'Monte les marches en continu.', c:'Buste droit, sans t’appuyer sur les poignées.', cardio:true},
-  {i:6, n:'Vélo elliptique', ab:'Ve', m:'Jambes, fessiers, haut du corps', d:'Pédale en poussant et tirant les poignées.', c:'Pieds à plat, mouvement fluide.', cardio:true},
-  {i:7, n:'Vélo spinning', ab:'Vs', m:'Quadriceps, fessiers, mollets', d:'Pédale avec une résistance réglée.', c:'Selle à hauteur de hanche, ne rebondis pas.', cardio:true},
-  {i:8, n:'Shoulder Press', ab:'Sp', m:'Deltoïdes, triceps', d:'Pousse au-dessus de la tête, redescends jusqu’aux épaules.', c:'Bas du dos calé, abdos gainés.', cardio:false},
-  {i:9, n:'Lat Pulldown machine', ab:'Lep', m:'Grand dorsal, biceps', d:'Tire les deux poignées en amenant les coudes vers les côtes.', c:'Épaules basses, remonte lentement.', cardio:false},
-  {i:10, n:'Lat Pulldown poulie', ab:'Lap', m:'Grand dorsal, biceps', d:'Tire la barre vers le haut de la poitrine.', c:'Jamais derrière la nuque, ne balance pas le buste.', cardio:false},
-  {i:11, n:'Leg Curl', ab:'Lc', m:'Ischio-jambiers', d:'Plie les genoux contre le boudin.', c:'Genoux alignés avec l’axe de la machine.', cardio:false},
-  {i:12, n:'Leg Press', ab:'Lpr', m:'Quadriceps, fessiers, ischio-jambiers', d:'Pousse le plateau puis fléchis les jambes.', c:'Ne verrouille pas les genoux, garde le bassin collé.', cardio:false},
-  {i:13, n:'Leg Extension', ab:'Le', m:'Quadriceps', d:'Tends les jambes, puis redescends lentement.', c:'Pas d’à-coup, genoux alignés avec l’axe.', cardio:false},
-  {i:14, n:'Pec Fly', ab:'Pf', m:'Pectoraux, avant des épaules', d:'Ramène les bras devant la poitrine en arc de cercle.', c:'Coudes légèrement fléchis, ne va pas trop loin en arrière.', cardio:false},
-  {i:15, n:'Rear Delt', ab:'Rd', m:'Arrière des épaules, haut du dos', d:'Face au dossier, écarte les bras vers l’arrière.', c:'Charge légère, sans hausser les épaules.', cardio:false},
-  {i:16, n:'Chest Press', ab:'Cp', m:'Pectoraux, triceps, avant des épaules', d:'Pousse les poignées devant toi puis reviens.', c:'Poignées à hauteur de poitrine, omoplates serrées.', cardio:false},
-  {i:17, n:'Triceps Press', ab:'Tp', m:'Triceps', d:'Pousse les poignées vers le bas en tendant les coudes.', c:'Coudes près du corps, buste stable.', cardio:false}
+  {i:0, n:"Abdominal", ab:"A", m:"Abdominaux", d:"Enroule le buste en rapprochant les coudes des genoux.", c:"Hanches immobiles, ne tire pas avec les bras. Expire en descendant.", gif:`${BASE}/abs/crunches.gif`},
+  {i:1, n:"Hip Abduction", ab:"Habd", m:"Moyen fessier, petit fessier", d:"Écarte les cuisses contre la résistance, puis reviens lentement.", c:"Dos calé, pas d’élan, marque un temps en position ouverte.", gif:`${BASE}/glutes/side-lying-hip-abduction.gif`},
+  {i:2, n:"Hip Adduction", ab:"Hadd", m:"Adducteurs", d:"Rapproche les cuisses, puis contrôle l’ouverture.", c:"Commence léger avec une amplitude confortable.", gif:`${BASE}/adductors/lying-hip-adduction.gif`},
+  {i:3, n:"Biceps Curl", ab:"Bc", m:"Biceps, avant-bras", d:"Fléchis les coudes, puis redescends sans verrouiller brutalement.", c:"Bras collés au pupitre, épaules basses.", gif:`${BASE}/biceps/cable-preacher-curl.gif`},
+  {i:4, n:"Rameur", ab:"R", m:"Jambes, fessiers, dos, bras", d:"Pousse avec les jambes, ouvre le buste, puis tire avec les bras.", c:"Retour dans l’ordre inverse : bras, buste, jambes. Dos droit.", gif:`${BASE}/cardio/row-machine.gif`},
+  {i:5, n:"ClimbMill", ab:"Cm", m:"Fessiers, quadriceps, mollets", d:"Monte les marches en continu.", c:"Buste droit, sans t’appuyer sur les poignées.", gif:`${BASE}/cardio/stair-climber.gif`},
+  {i:6, n:"Vélo elliptique", ab:"Ve", m:"Jambes, fessiers, haut du corps", d:"Pédale en poussant et tirant les poignées.", c:"Pieds à plat, mouvement fluide.", gif:`${BASE}/cardio/elliptical-machine.gif`},
+  {i:7, n:"Vélo spinning", ab:"Vs", m:"Quadriceps, fessiers, mollets", d:"Pédale avec une résistance réglée.", c:"Selle à hauteur de hanche, ne rebondis pas.", gif:`${BASE}/cardio/stationary-bike.gif`},
+  {i:8, n:"Shoulder Press", ab:"Sp", m:"Deltoïdes, triceps", d:"Pousse au-dessus de la tête, redescends jusqu’aux épaules.", c:"Bas du dos calé, abdos gainés.", gif:`${BASE}/shoulders/lever-shoulder-press.gif`},
+  {i:9, n:"Lat Pulldown machine", ab:"Lep", m:"Grand dorsal, biceps", d:"Tire les deux poignées en amenant les coudes vers les côtes.", c:"Épaules basses, remonte lentement.", gif:`${BASE}/lats/cable-lat-pulldown-full-range-of-motion.gif`},
+  {i:10, n:"Lat Pulldown poulie", ab:"Lap", m:"Grand dorsal, biceps", d:"Tire la barre vers le haut de la poitrine.", c:"Jamais derrière la nuque, ne balance pas le buste.", gif:`${BASE}/lats/cable-pulldown.gif`},
+  {i:11, n:"Leg Curl", ab:"Lc", m:"Ischio-jambiers", d:"Plie les genoux contre le boudin.", c:"Genoux alignés avec l’axe de la machine.", gif:`${BASE}/hamstrings/lever-lying-leg-curl.gif`},
+  {i:12, n:"Leg Press", ab:"Lpr", m:"Quadriceps, fessiers, ischio-jambiers", d:"Pousse le plateau puis fléchis les jambes.", c:"Ne verrouille pas les genoux, garde le bassin collé.", gif:`${BASE}/quads/lever-leg-press.gif`},
+  {i:13, n:"Leg Extension", ab:"Le", m:"Quadriceps", d:"Tends les jambes, puis redescends lentement.", c:"Pas d’à-coup, genoux alignés avec l’axe.", gif:`${BASE}/quads/lever-leg-extension.gif`},
+  {i:14, n:"Pec Fly", ab:"Pf", m:"Pectoraux, avant des épaules", d:"Ramène les bras devant la poitrine en arc de cercle.", c:"Coudes légèrement fléchis, ne va pas trop loin en arrière.", gif:`${BASE}/chest/lever-pec-deck-fly.gif`},
+  {i:15, n:"Rear Delt", ab:"Rd", m:"Arrière des épaules, haut du dos", d:"Face au dossier, écarte les bras vers l’arrière.", c:"Charge légère, sans hausser les épaules.", gif:`${BASE}/shoulders/lever-rear-delt-raise.gif`},
+  {i:16, n:"Chest Press", ab:"Cp", m:"Pectoraux, triceps, avant des épaules", d:"Pousse les poignées devant toi puis reviens.", c:"Poignées à hauteur de poitrine, omoplates serrées.", gif:`${BASE}/chest/lever-chest-press.gif`},
+  {i:17, n:"Triceps Press", ab:"Tp", m:"Triceps", d:"Pousse les poignées vers le bas en tendant les coudes.", c:"Coudes près du corps, buste stable.", gif:`${BASE}/triceps/cable-pushdown.gif`}
 ];
 
-const ICONS = ['🧘','🦵','🦵','💪','🚣','🪜','🚴','🚴','🏋️','⬇️','⬇️','🦵','🏋️','🦵','💪','🔙','🏋️','💪'];
-
 const $ = s => document.querySelector(s);
-const N = s => String(s).normalize('NFD').replace(/[^a-z0-9]/gi,'').toLowerCase();
+const N = s => String(s).normalize("NFD").replace(/[^a-z0-9]/gi,"").toLowerCase();
 let H = [];
 
 function grid(){
-  const q = N($('#q').value);
-  $('#grid').innerHTML = E.filter(e => N(e.n + e.m + e.ab).includes(q))
+  const q = N($("#q").value);
+  $("#grid").innerHTML = E.filter(e => N(e.n + e.m + e.ab).includes(q))
     .map(e => `<button class="ex" data-ex="${e.i}">
-      <div class="ph">${ICONS[e.i] || '🏋️'}</div>
+      <img src="${e.gif}" alt="${e.n}" loading="lazy">
       <span>${e.n}<small>${e.m}</small></span>
-    </button>`).join('');
+    </button>`).join("");
 }
 
 function show(i){
   const e = E[i];
-  $('#dlg').innerHTML = `
-    <div class="ph" style="height:160px;font-size:4rem;margin-bottom:12px;border-radius:8px">${ICONS[i] || '🏋️'}</div>
+  $("#dlg").innerHTML = `
+    <img src="${e.gif}" alt="${e.n}">
     <h2>${e.n} (${e.ab})</h2>
     <p><b>Muscles :</b> ${e.m}</p>
     <p><b>Mouvement :</b> ${e.d}</p>
     <p><b>Conseil :</b> ${e.c}</p>
     ${history(e)}
-    <button data-close style="margin-top:12px">Fermer</button>`;
-  $('#dlg').showModal();
+    <button data-close style="margin-top:12px;width:100%">Fermer</button>`;
+  $("#dlg").showModal();
 }
 
 function history(e){
   const h = H.filter(o => o.e === e).sort((a,b) => b.d - a.d).slice(0,3);
-  const x = t => t.replace(/[&<>]/g, c => '&#' + c.charCodeAt(0) + ';');
+  const x = t => t.replace(/[&<>]/g, c => "&#" + c.charCodeAt(0) + ";");
   return h.length
-    ? '<h3>Mes dernières fois</h3>' + h.map(o =>
-        `<p>${o.d.toLocaleDateString('fr')} : ${o.s} séries × ${o.r} à ${o.w} kg<br>
-         <small class="mut">${x(o.note || '')}</small></p>`).join('')
-    : '';
+    ? "<h3>Mes dernières fois</h3>" + h.map(o =>
+        `<p>${o.d.toLocaleDateString("fr")} : ${o.s} séries × ${o.r} à ${o.w} kg<br>
+         <small class="mut">${x(o.note || "")}</small></p>`).join("")
+    : "";
 }
 
 const G = {
-  'Prendre du muscle': [4, 8, 12, 90],
-  'Gagner en force': [5, 4, 6, 180],
-  'Endurance': [3, 15, 20, 45],
-  'Perte de poids et tonification': [3, 12, 15, 60]
+  "Prendre du muscle": [4, 8, 12, 90],
+  "Gagner en force": [5, 4, 6, 180],
+  "Endurance": [3, 15, 20, 45],
+  "Perte de poids et tonification": [3, 12, 15, 60]
 };
-
 const S = {
   A: [12, 16, 10, 11, 0],
   B: [13, 8, 9, 3, 17],
   C: [1, 2, 14, 15, 0]
 };
-
-const D = {
-  2: ['AB', 'Corps entier'],
-  3: ['ABC', 'Corps entier'],
-  4: ['ABCB', 'Rotation']
-};
+const D = {2:["AB"], 3:["ABC"], 4:["ABCB"]};
 
 function load(e, lo, hi){
   const h = H.filter(r => r.e === e && r.w > 0 && r.r > 0).sort((a,b) => a.d - b.d).pop();
-  if (!h) return 'Poids : choisis une charge qui te laisse 2 répétitions de marge';
+  if (!h) return "Poids : choisis une charge qui te laisse 2 répétitions de marge";
   const t = Math.min(h.w * (1 + h.r / 30) / (1 + (hi + 2) / 30), h.w * 1.1);
   return `Poids conseillé : environ ${Math.round(t / 2.5) * 2.5} kg (dernière fois ${h.w} kg × ${h.r})`;
 }
 
 function plan(){
-  const [s, lo, hi, rest] = G[$('#goal').value];
-  const g = $('#goal').value;
-  const cardio = g.startsWith('Perte') ? 20 : g === 'Endurance' ? 25 : 8;
-  $('#plan').innerHTML = [...D[$('#days').value][0]].map((k, j) =>
+  const [s, lo, hi, rest] = G[$("#goal").value];
+  const g = $("#goal").value;
+  const cardio = g.startsWith("Perte") ? 20 : g === "Endurance" ? 25 : 8;
+  $("#plan").innerHTML = [...D[$("#days").value][0]].map((k, j) =>
     `<h2>Séance ${j + 1}</h2>
      <p class="mut">Échauffement et cardio : ${cardio} min (${E[4 + j % 4].n})</p>` +
     S[k].map(i =>
@@ -202,189 +193,162 @@ function plan(){
         <b>${s} séries × ${lo} à ${hi} répétitions</b><br>
         <span class="mut">${load(E[i], lo, hi)}</span>
       </div>`
-    ).join('')
-  ).join('') +
-  '<p class="mut">Quand tu réussis toutes les séries au maximum de répétitions, ajoute la plus petite charge possible. Arrête en cas de douleur.</p>';
+    ).join("")
+  ).join("") +
+  "<p class=\"mut\">Quand tu réussis toutes les séries au maximum de répétitions, ajoute la plus petite charge possible. Arrête en cas de douleur.</p>";
 }
 
-/* ========== TIMER (plus de son) ========== */
+/* Timer sans bruit */
 let end = 0;
 function start(s){
   end = s ? Date.now() + s * 1000 : 0;
-  $('#timer').classList.remove('done');
+  $("#timer").classList.remove("done");
   tick();
 }
 function tick(){
   const l = Math.max(0, Math.ceil((end - Date.now()) / 1000));
-  $('#clock').textContent = Math.floor(l / 60) + ':' + String(l % 60).padStart(2, '0');
+  $("#clock").textContent = Math.floor(l / 60) + ":" + String(l % 60).padStart(2, "0");
   if (end && !l) {
     end = 0;
-    const t = $('#timer');
-    t.classList.add('done');
-    setTimeout(() => t.classList.remove('done'), 3000);
+    const t = $("#timer");
+    t.classList.add("done");
+    setTimeout(() => t.classList.remove("done"), 3000);
   }
 }
 setInterval(tick, 250);
 
-/* ========== CSV ========== */
+/* CSV */
 function csv(t){
-  const sep = t.split('\n').slice(0,5).join('').includes(';') && !t.includes(',') ? ';' : ',';
-  let R = [[]], c = '', q = false;
+  const sep = t.split("\n").slice(0,5).join("").includes(";") && !t.includes(",") ? ";" : ",";
+  let R = [[]], c = "", q = false;
   for (let i = 0; i < t.length; i++) {
     const x = t[i];
     if (q) {
-      if (x === '"') {
-        if (t[i+1] === '"') { c += '"'; i++; }
-        else q = false;
-      } else c += x;
+      if (x === '"') { if (t[i+1] === '"') { c += '"'; i++; } else q = false; }
+      else c += x;
     } else if (x === '"') q = true;
-    else if (x === sep) { R.at(-1).push(c); c = ''; }
-    else if (x === '\n') { R.at(-1).push(c); c = ''; R.push([]); }
-    else if (x !== '\r') c += x;
+    else if (x === sep) { R.at(-1).push(c); c = ""; }
+    else if (x === "\n") { R.at(-1).push(c); c = ""; R.push([]); }
+    else if (x !== "\r") c += x;
   }
   R.at(-1).push(c);
   return R;
 }
-
 function date(s){
   let m = s.match(/^(\d{4})-(\d\d?)-(\d\d?)/);
   if (m) return new Date(m[1], m[2]-1, m[3]);
   m = s.match(/(\d\d?)\/(\d\d?)\/(\d{2,4})/);
   return m ? new Date(m[3].length < 3 ? 2000 + +m[3] : m[3], m[2]-1, m[1]) : null;
 }
-
-const ALIAS = { legpulldown: 'Lep', latpulldown: 'Lap' };
-
+const ALIAS = {legpulldown:"Lep", latpulldown:"Lap"};
 function parse(t){
   let last = null;
-  const num = v => parseFloat(String(v || '').replace(/\s/g,'').replace(',','.')) || 0;
+  const num = v => parseFloat(String(v||"").replace(/\s/g,"").replace(",",".")) || 0;
   const out = csv(t).map(l => {
-    const dt = date(l[1] || '');
-    const name = (l[6] || '').trim();
+    const dt = date(l[1]||"");
+    const name = (l[6]||"").trim();
     if (dt) last = dt;
     const k = N(name);
     const al = ALIAS[k];
-    const o = {
-      d: last,
-      name,
-      e: E.find(e => N(e.n) === k || N(e.ab) === k || e.ab === al),
-      s: num(l[7]),
-      w: num(l[8]),
-      r: num(l[9]),
-      note: (l[10] || '').trim()
-    };
+    const o = {d:last, name, e:E.find(e => N(e.n)===k || N(e.ab)===k || e.ab===al),
+               s:num(l[7]), w:num(l[8]), r:num(l[9]), note:(l[10]||"").trim()};
     o.v = num(l[11]) || o.s * o.r * o.w;
     return o;
   }).filter(o => o.d && o.name && (o.s || o.r || o.w));
-  if (!out.length) throw Error('Aucune ligne trouvée. Vérifie que le fichier contient bien l’onglet Historique.');
+  if (!out.length) throw Error("Aucune ligne trouvée. Vérifie le fichier CSV.");
   return out;
 }
 
 function stats(){
   const days = new Set(H.map(o => o.d.toDateString()));
   const now = new Date();
-  const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay() + 6) % 7);
-  let heat = '';
-  for (let i = 0; i < 112; i++) {
-    const d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() - 105 + i);
-    heat += `<i class="${days.has(d.toDateString()) ? 'd' : ''}" title="${d.toLocaleDateString('fr')}"></i>`;
+  const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay()+6)%7);
+  let heat = "";
+  for (let i=0; i<112; i++){
+    const d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate()-105+i);
+    heat += `<i class="${days.has(d.toDateString())?"d":""}" title="${d.toLocaleDateString("fr")}"></i>`;
   }
-  const used = E.filter(e => H.some(o => o.e === e && o.w));
-  $('#out').innerHTML = `
+  const used = E.filter(e => H.some(o => o.e===e && o.w));
+  $("#out").innerHTML = `
     <div class="kpi">
       <div><b>${days.size}</b>jours de sport</div>
-      <div><b>${[...days].filter(d => new Date(d) >= mon).length}</b>cette semaine</div>
-      <div><b>${[...days].filter(d => new Date(d).getMonth() === now.getMonth() && new Date(d).getFullYear() === now.getFullYear()).length}</b>ce mois-ci</div>
-      <div><b>${Math.round(H.reduce((a,o) => a + o.v, 0))}</b>kg soulevés au total</div>
+      <div><b>${[...days].filter(d=>new Date(d)>=mon).length}</b>cette semaine</div>
+      <div><b>${[...days].filter(d=>new Date(d).getMonth()===now.getMonth()&&new Date(d).getFullYear()===now.getFullYear()).length}</b>ce mois-ci</div>
+      <div><b>${Math.round(H.reduce((a,o)=>a+o.v,0))}</b>kg soulevés</div>
     </div>
     <h3>Mes 16 dernières semaines</h3>
     <div class="heat">${heat}</div>
     <h3>Progression de la charge</h3>
-    ${used.length
-      ? `<select id="sel">${used.map(e => `<option value="${e.i}">${e.n}</option>`).join('')}</select><div id="chart"></div>`
-      : '<p>Aucun poids trouvé pour les exercices de la liste.</p>'}`;
+    ${used.length ? `<select id="sel">${used.map(e=>`<option value="${e.i}">${e.n}</option>`).join("")}</select><div id="chart"></div>` : "<p>Aucun poids trouvé.</p>"}`;
   if (used.length) chart();
 }
 
 function chart(){
   const m = {};
-  H.filter(o => o.e && o.e.i == $('#sel').value && o.w)
-    .sort((a,b) => a.d - b.d)
-    .forEach(o => m[o.d.toLocaleDateString('fr')] = Math.max(o.w, m[o.d.toLocaleDateString('fr')] || 0));
-  const k = Object.keys(m), v = Object.values(m), max = Math.max(...v, 1);
-  const p = v.map((y,i) => [20 + (k.length > 1 ? i * 280 / (k.length - 1) : 140), 140 - y / max * 110]);
-  $('#chart').innerHTML = `
-    <svg viewBox="0 0 320 170" fill="currentColor">
-      <polyline fill="none" stroke="var(--hot)" stroke-width="3" points="${p.join(' ')}"/>
-      ${p.map((q,i) => `<circle cx="${q[0]}" cy="${q[1]}" r="4"><title>${k[i]} : ${v[i]} kg</title></circle>`).join('')}
-      <text x="0" y="14">Max ${max} kg, dernier ${v.at(-1) || 0} kg</text>
-      <text x="0" y="165">${k[0] || ''}</text>
-      <text x="320" y="165" text-anchor="end">${k.at(-1) || ''}</text>
-    </svg>`;
+  H.filter(o => o.e && o.e.i==$("#sel").value && o.w).sort((a,b)=>a.d-b.d)
+    .forEach(o => m[o.d.toLocaleDateString("fr")] = Math.max(o.w, m[o.d.toLocaleDateString("fr")]||0));
+  const k = Object.keys(m), v = Object.values(m), max = Math.max(...v,1);
+  const p = v.map((y,i)=>[20+(k.length>1?i*280/(k.length-1):140), 140-y/max*110]);
+  $("#chart").innerHTML = `<svg viewBox="0 0 320 170" fill="currentColor">
+    <polyline fill="none" stroke="var(--hot)" stroke-width="3" points="${p.join(" ")}"/>
+    ${p.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="4"><title>${k[i]} : ${v[i]} kg</title></circle>`).join("")}
+    <text x="0" y="14">Max ${max} kg</text>
+    <text x="0" y="165">${k[0]||""}</text>
+    <text x="320" y="165" text-anchor="end">${k.at(-1)||""}</text>
+  </svg>`;
 }
 
-const store = {
-  get(){ try { return localStorage.getItem('csv'); } catch(e){} },
-  set(v){ try { localStorage.setItem('csv', v); } catch(e){} }
-};
+const store = {get(){try{return localStorage.getItem("csv")}catch(e){}}, set(v){try{localStorage.setItem("csv",v)}catch(e){}}};
 
 async function sync(){
-  const u = $('#url').value.trim();
+  const u = $("#url").value.trim();
   if (!u) return;
-  $('#msg').textContent = 'Chargement…';
+  $("#msg").textContent = "Chargement…";
   try {
     const r = await fetch(u);
-    if (!r.ok) throw Error('Lien inaccessible.');
+    if (!r.ok) throw Error("Lien inaccessible.");
     H = parse(await r.text());
     store.set(u);
-    const x = [...new Set(H.filter(o => !o.e).map(o => o.name))];
-    $('#msg').textContent = H.length + ' lignes chargées.' + (x.length ? ' Exercices non reconnus : ' + x.join(', ') : '');
-    stats();
-    plan();
-  } catch(e) {
-    $('#msg').textContent = e.message + ' Vérifie que le lien est bien la publication CSV.';
-  }
+    const x = [...new Set(H.filter(o=>!o.e).map(o=>o.name))];
+    $("#msg").textContent = H.length + " lignes chargées." + (x.length ? " Non reconnus : " + x.join(", ") : "");
+    stats(); plan();
+  } catch(e) { $("#msg").textContent = e.message; }
 }
 
-/* ========== Événements ========== */
 document.onclick = e => {
-  const b = e.target.closest('button');
+  const b = e.target.closest("button");
   if (!b) return;
   const d = b.dataset;
   if (d.t) {
-    document.querySelectorAll('section').forEach(s => s.hidden = s.id !== d.t);
-    document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll("section").forEach(s => s.hidden = s.id !== d.t);
+    document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
   }
   if (d.ex) show(+d.ex);
   if (d.s) start(+d.s);
-  if ('close' in d) $('#dlg').close();
+  if ("close" in d) $("#dlg").close();
 };
 
-$('#file').onchange = async e => {
+$("#file").onchange = async e => {
   const f = e.target.files[0];
   if (!f) return;
-  $('#msg').textContent = 'Chargement du fichier…';
+  $("#msg").textContent = "Chargement…";
   try {
-    const t = await f.text();
-    H = parse(t);
-    const x = [...new Set(H.filter(o => !o.e).map(o => o.name))];
-    $('#msg').textContent = H.length + ' lignes chargées.' + (x.length ? ' Exercices non reconnus : ' + x.join(', ') : '');
-    stats();
-    plan();
-  } catch(err) {
-    $('#msg').textContent = err.message;
-  }
+    H = parse(await f.text());
+    const x = [...new Set(H.filter(o=>!o.e).map(o=>o.name))];
+    $("#msg").textContent = H.length + " lignes chargées." + (x.length ? " Non reconnus : " + x.join(", ") : "");
+    stats(); plan();
+  } catch(err) { $("#msg").textContent = err.message; }
 };
 
-$('#goal').innerHTML = Object.keys(G).map(g => `<option>${g}</option>`).join('');
-$('#q').oninput = grid;
-$('#goal').onchange = $('#days').onchange = plan;
-$('#load').onclick = sync;
-$('#out').onchange = chart;
+$("#goal").innerHTML = Object.keys(G).map(g => `<option>${g}</option>`).join("");
+$("#q").oninput = grid;
+$("#goal").onchange = $("#days").onchange = plan;
+$("#load").onclick = sync;
+$("#out").onchange = chart;
 
 grid();
 plan();
-$('#url').value = store.get() || '';
+$("#url").value = store.get() || "";
 </script>
 </body>
 </html>
