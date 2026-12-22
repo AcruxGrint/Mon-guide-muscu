@@ -151,7 +151,13 @@ Object.assign(illustrationFrames, {
   "leg-extension":["assets/exercises/leg-extensions-1.png","assets/exercises/leg-extensions-2.png"],
   "pec-fly":["assets/exercises/butterfly-machine-1.png","assets/exercises/butterfly-machine-2.png"],
   "chest-press":["assets/exercises/machine-bench-press-1.png","assets/exercises/machine-bench-press-2.png"],
-  "triceps-press":["assets/exercises/triceps-extensions-using-machine-1.png","assets/exercises/triceps-extensions-using-machine-2.png"]
+  "triceps-press":["assets/exercises/triceps-extensions-using-machine-1.png","assets/exercises/triceps-extensions-using-machine-2.png"],
+  "rameur":["assets/exercises/rower.svg","assets/exercises/rower.svg"],
+  "climbmill":["assets/exercises/stair-climber.svg","assets/exercises/stair-climber.svg"],
+  "velo-elliptique":["assets/exercises/elliptical.svg","assets/exercises/elliptical.svg"],
+  "velo-spinning":["assets/exercises/spin-bike.svg","assets/exercises/spin-bike.svg"],
+  "lat-pulldown-arms":["assets/exercises/lat-pulldown-independent.svg","assets/exercises/lat-pulldown-independent.svg"],
+  "rear-delt":["assets/exercises/reverse-pec-deck.svg","assets/exercises/reverse-pec-deck.svg"]
 });
 const categories=['Tous','Jambes & fessiers','Dos','Poitrine','Épaules','Bras','Abdominaux','Cardio'];let active='Tous',onlyFav=false,current=null;
 function load(key,fallback){try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch(e){return fallback}}
