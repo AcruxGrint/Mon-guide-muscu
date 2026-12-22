@@ -61,7 +61,7 @@
 <div class="calendar-head"><button id="calPrev" aria-label="Mois précédent">‹</button><strong id="calMonth"></strong><button id="calNext" aria-label="Mois suivant">›</button></div>
 <div class="calendar-grid" id="calendarGrid"></div><div id="calendarSessions" class="session-list"></div>
 </section></main>
-<footer>Gym Library · Bibliothèque d’exercices<br><span class="visual-credit">Illustrations vectorielles : Everkinetic, via Wikimedia Commons · CC BY-SA 3.0 · <a href="https://commons.wikimedia.org/wiki/Category:Weight_training_diagrams" target="_blank" rel="noopener">sources et crédits</a>.</span></footer>
+<footer>Gym Library · Bibliothèque d’exercices<br><span class="visual-credit">Illustrations : dessins originaux Everkinetic · CC BY-SA 4.0 · <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">source et licence</a>. Icônes cardio et machines spécifiques : créations originales pour cette bibliothèque.</span></footer>
 <div id="backdrop" class="backdrop" role="dialog" aria-modal="true"><article class="modal"><div class="modalhead"><div><div id="modalCat" class="eyebrow"></div><h2 id="modalTitle"></h2><div id="modalFr" class="fr"></div></div><button id="close" class="close" aria-label="Fermer">×</button></div><div id="hero" class="hero"><div class="media-empty"><strong>Démo du mouvement</strong><span>Une animation sera affichée ici lorsqu’un GIF correspondant exactement à cet exercice sera disponible.</span></div></div><div class="label">MUSCLES SOLLICITÉS</div><p id="muscles"></p><div class="label">RÉGLAGE ET POSITION DE DÉPART</div><p id="setup"></p><div class="label">ÉTAPES DU MOUVEMENT</div><p id="steps"></p><div class="label">RESPIRATION</div><p id="breathing"></p><div class="label">POINTS DE VIGILANCE</div><p id="cautions"></p><div class="label">MES NOTES</div><textarea id="note" class="note" placeholder="Réglage, charge, sensations…"></textarea><button id="save" class="save">Enregistrer ma note</button><span id="status" class="status"></span><div style="margin-top:12px"><button id="modalFav" class="fav">☆ Ajouter aux favoris</button></div></article></div>
 <script>
 'use strict';
@@ -117,6 +117,41 @@ Object.assign(illustrationFrames, {
   "pec-fly": [commonsFile("Butterfly machine 1.svg"), commonsFile("Butterfly machine 2.svg")],
   "chest-press": [commonsFile("Machine bench press 1.svg"), commonsFile("Machine bench press 2.svg")],
   "shoulder-press": [commonsFile("Seated shoulder press machine 1.svg"), commonsFile("Seated shoulder press machine 2.svg")]
+});
+// Médias hébergés dans le dépôt : aucun chargement depuis un site tiers.
+Object.assign(illustrations, {
+  "abdominal":"assets/exercises/seated-ab-crunch-with-cable-1.png",
+  "hip-abduction":"assets/exercises/thigh-abductor-1.png",
+  "hip-adduction":"assets/exercises/hip-adduction-1.png",
+  "biceps-curl":"assets/exercises/preacher-curl-with-machine-1.png",
+  "rameur":"assets/exercises/rower.svg",
+  "climbmill":"assets/exercises/stair-climber.svg",
+  "velo-elliptique":"assets/exercises/elliptical.svg",
+  "velo-spinning":"assets/exercises/spin-bike.svg",
+  "shoulder-press":"assets/exercises/seated-shoulder-press-machine-1.png",
+  "lat-pulldown-arms":"assets/exercises/lat-pulldown-independent.svg",
+  "lat-pulldown-bar":"assets/exercises/wide-grip-lat-pull-down-1.png",
+  "leg-curl":"assets/exercises/seated-leg-curl-1.png",
+  "leg-press":"assets/exercises/leg-press-1.png",
+  "leg-extension":"assets/exercises/leg-extensions-1.png",
+  "pec-fly":"assets/exercises/butterfly-machine-1.png",
+  "rear-delt":"assets/exercises/reverse-pec-deck.svg",
+  "chest-press":"assets/exercises/machine-bench-press-1.png",
+  "triceps-press":"assets/exercises/triceps-extensions-using-machine-1.png"
+});
+Object.assign(illustrationFrames, {
+  "abdominal":["assets/exercises/seated-ab-crunch-with-cable-1.png","assets/exercises/seated-ab-crunch-with-cable-2.png"],
+  "hip-abduction":["assets/exercises/thigh-abductor-1.png","assets/exercises/thigh-abductor-2.png"],
+  "hip-adduction":["assets/exercises/hip-adduction-1.png","assets/exercises/hip-adduction-2.png"],
+  "biceps-curl":["assets/exercises/preacher-curl-with-machine-1.png","assets/exercises/preacher-curl-with-machine-2.png"],
+  "shoulder-press":["assets/exercises/seated-shoulder-press-machine-1.png","assets/exercises/seated-shoulder-press-machine-2.png"],
+  "lat-pulldown-bar":["assets/exercises/wide-grip-lat-pull-down-1.png","assets/exercises/wide-grip-lat-pull-down-2.png"],
+  "leg-curl":["assets/exercises/seated-leg-curl-1.png","assets/exercises/seated-leg-curl-2.png"],
+  "leg-press":["assets/exercises/leg-press-1.png","assets/exercises/leg-press-2.png"],
+  "leg-extension":["assets/exercises/leg-extensions-1.png","assets/exercises/leg-extensions-2.png"],
+  "pec-fly":["assets/exercises/butterfly-machine-1.png","assets/exercises/butterfly-machine-2.png"],
+  "chest-press":["assets/exercises/machine-bench-press-1.png","assets/exercises/machine-bench-press-2.png"],
+  "triceps-press":["assets/exercises/triceps-extensions-using-machine-1.png","assets/exercises/triceps-extensions-using-machine-2.png"]
 });
 const categories=['Tous','Jambes & fessiers','Dos','Poitrine','Épaules','Bras','Abdominaux','Cardio'];let active='Tous',onlyFav=false,current=null;
 function load(key,fallback){try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch(e){return fallback}}
