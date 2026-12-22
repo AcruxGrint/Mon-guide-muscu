@@ -15,7 +15,7 @@ jobs:
           async function main() {
             const key = process.env.WORKOUTDB_API_KEY;
             if (!key) throw new Error('Secret WORKOUTDB_API_KEY is missing or empty.');
-            const url = 'https://api.work-out-db.com/v1/exercises?q=leg%20press&limit=2';
+            const url = 'https://work-out-db.com/v1/exercises/search?q=leg%20press&limit=2';
             const response = await fetch(url, { headers: { 'X-API-Key': key, 'Accept': 'application/json' } });
             const raw = await response.text();
             let body = null;
