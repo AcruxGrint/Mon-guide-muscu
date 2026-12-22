@@ -106,7 +106,8 @@ Object.assign(illustrations, {
   "hip-adduction": commonsFile("Hip adduction 1.svg"),
   "biceps-curl": commonsFile("Bicep curl with machine 1.svg"),
   "pec-fly": commonsFile("Butterfly machine 1.svg"),
-  "chest-press": commonsFile("Machine bench press 1.svg")
+  "chest-press": commonsFile("Machine bench press 1.svg"),
+  "shoulder-press": commonsFile("Seated shoulder press machine 1.svg")
 });
 Object.assign(illustrationFrames, {
   "leg-extension": [commonsFile("Leg extensions 1.svg"), commonsFile("Leg extensions 2.svg")],
@@ -114,7 +115,8 @@ Object.assign(illustrationFrames, {
   "hip-adduction": [commonsFile("Hip adduction 1.svg"), commonsFile("Hip adduction 2.svg")],
   "biceps-curl": [commonsFile("Bicep curl with machine 1.svg"), commonsFile("Bicep curl with machine 2.svg")],
   "pec-fly": [commonsFile("Butterfly machine 1.svg"), commonsFile("Butterfly machine 2.svg")],
-  "chest-press": [commonsFile("Machine bench press 1.svg"), commonsFile("Machine bench press 2.svg")]
+  "chest-press": [commonsFile("Machine bench press 1.svg"), commonsFile("Machine bench press 2.svg")],
+  "shoulder-press": [commonsFile("Seated shoulder press machine 1.svg"), commonsFile("Seated shoulder press machine 2.svg")]
 });
 const categories=['Tous','Jambes & fessiers','Dos','Poitrine','Épaules','Bras','Abdominaux','Cardio'];let active='Tous',onlyFav=false,current=null;
 function load(key,fallback){try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch(e){return fallback}}
