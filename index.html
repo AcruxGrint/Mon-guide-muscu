@@ -40,7 +40,7 @@
 </section>
 <section id="progressPanel" class="workspace-panel">
 <h2 class="panel-title">Progression</h2><p class="panel-intro">Évolution des charges et du volume à partir de ton historique Google Sheets.</p>
-<div id="sheetStatus" class="data-status">Connexion à l'historique en attente…</div>
+<div id="sheetStatus" class="data-status">Connexion à l'historique en attente…</div><button id="refreshHistory" class="subbtn" type="button">↻ Actualiser l’historique</button>
 <div class="stats-grid"><div class="stat-card"><strong id="statSessions">—</strong><span>Séances</span></div><div class="stat-card"><strong id="statExercises">—</strong><span>Exercices enregistrés</span></div><div class="stat-card"><strong id="statVolume">—</strong><span>Volume cumulé</span></div><div class="stat-card"><strong id="statLast">—</strong><span>Dernière séance</span></div></div>
 <label class="fr" for="progressExercise">Exercice à analyser</label><select id="progressExercise" class="panel-select"><option value="">En attente des données…</option></select>
 <div class="chart-wrap"><div class="chart-legend">Poids utilisé (kg) par séance</div><div id="weightChart"><p class="panel-intro">Le graphique apparaîtra après la connexion.</p></div></div>
@@ -160,7 +160,8 @@ function loadHistory(){
  script.src='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:json;responseHandler:'+callback+'&gid='+HISTORY_GID+'&headers=1';
  document.head.appendChild(script);
 }
-function uniqueDates(rows){return [...new Set(rows.map(r=>r.date.getFullYear()+'-'+r.date.getMonth()+'-'+r.date.getDate()))]}
+function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function uniqueDates(rows){return [...new Set(rows.map(r=>dateKey(r.date)))]}
 function renderProgress(){
  const dates=uniqueDates(historyRows);$('statSessions').textContent=dates.length;$('statExercises').textContent=historyRows.length;
  $('statVolume').textContent=fmtNumber(historyRows.reduce((s,r)=>s+r.volume,0))+' kg';
@@ -196,7 +197,7 @@ function renderCalendar(){
  for(let i=0;i<start;i++)$('calendarGrid').insertAdjacentHTML('beforeend','<div></div>');
  for(let d=1;d<=days;d++){const k=y+'-'+m+'-'+d,n=counts[k]||0,ist=d===today.getDate()&&m===today.getMonth()&&y===today.getFullYear();$('calendarGrid').insertAdjacentHTML('beforeend','<div class="calendar-cell '+(n?'has-session ':'')+(ist?'today':'')+'">'+d+(n?'<small>'+n+'</small>':'')+'</div>')}
  const list=historyRows.filter(r=>r.date.getFullYear()===y&&r.date.getMonth()===m);
- const grouped={};list.forEach(r=>{const k=r.date.toISOString().slice(0,10);(grouped[k]??=[]).push(r)});
+ const grouped={};list.forEach(r=>{const k=dateKey(r.date);(grouped[k]??=[]).push(r)});
  $('calendarSessions').innerHTML=Object.keys(grouped).sort().reverse().map(k=>{const rs=grouped[k];return '<div class="session-item"><strong>'+new Date(k+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+' · '+rs.length+' exercices</strong><span>'+escapeHtml([...new Set(rs.map(r=>r.session))].join(', '))+' · '+escapeHtml([...new Set(rs.map(r=>r.muscles).filter(Boolean))].join(', '))+'</span></div>'}).join('')||'<p class="panel-intro">Aucune séance enregistrée ce mois-ci.</p>';
 }
 $('calPrev').addEventListener('click',()=>{calendarCursor.setMonth(calendarCursor.getMonth()-1);renderCalendar()});
@@ -217,7 +218,7 @@ $('saveProgram').addEventListener('click',()=>{
  if(!name||!items.length){$('programStatus').textContent='Ajoute un nom et au moins un exercice.';return}
  programs.push({name,items});store('gymLibraryPrograms',programs);$('programName').value='';$('programRows').innerHTML='';addProgramRow();$('programStatus').textContent='Programme enregistré sur cet appareil.';renderPrograms();
 });
-addProgramRow();renderPrograms();renderCalendar();loadHistory();
+addProgramRow();renderPrograms();renderCalendar();$('refreshHistory').addEventListener('click',loadHistory);loadHistory();
 
 try{renderFilters();render();if(exercises.length!==18)throw new Error('La bibliothèque ne contient pas les 18 exercices attendus.')}catch(err){$('error').style.display='block';$('error').textContent='Erreur de chargement : '+err.message;console.error(err)}
 $('search').addEventListener('input',render);$('favToggle').addEventListener('click',()=>{onlyFav=!onlyFav;$('favToggle').classList.toggle('active',onlyFav);$('favToggle').textContent=onlyFav?'★ Tous les exercices':'☆ Mes favoris';render()});$('modalFav').addEventListener('click',()=>{if(current)toggleFav(current)});$('save').addEventListener('click',()=>{if(!current)return;notes[current]=$('note').value;$('status').textContent=store('gymLibraryNotes',notes)?'Enregistré sur cet appareil':'Stockage indisponible'});$('close').addEventListener('click',closeModal);$('backdrop').addEventListener('click',e=>{if(e.target===$('backdrop'))closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
