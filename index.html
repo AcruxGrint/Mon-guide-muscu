@@ -114,6 +114,21 @@ const matrixVideos={
   "chest-press":"KUtl9k5wV-Q",
   "triceps-press":"tvD1SZvi1-c"
 };
+const cardImages={
+  "biceps-curl":"https://www.johnsonfitness.fr/cdn/shop/files/matrix-versa-biceps-curl-01.png?v=1796061920&width=1080",
+  "triceps-press":"https://www.johnsonfitness.fr/cdn/shop/files/matrix-versa-triceps-press-01.png?v=1796061933&width=1080",
+  "leg-extension":"https://www.johnsonfitness.fr/cdn/shop/files/matrix-versa-leg-extension-01.png?v=1796061906&width=1080",
+  "hip-abduction":"https://www.johnsonfitness.fr/cdn/shop/files/matrix-versa-hip-adductor-abductor-01.png?v=1796061934&width=1080",
+  "hip-adduction":"https://www.johnsonfitness.fr/cdn/shop/files/matrix-versa-hip-adductor-abductor-01.png?v=1796061934&width=1080",
+  "leg-curl":"https://www.johnsonfitness.fr/cdn/shop/files/matrix-versa-seated-leg-curl-01.png?v=1796061920&width=1080",
+  "leg-press":"https://www.johnsonfitness.fr/cdn/shop/files/matrix-versa-leg-press-01.png?v=1795090407&width=1080",
+  "chest-press":"https://www.johnsonfitness.fr/cdn/shop/files/matrix-versa-converging-chest-press-01.png?v=1796049834&width=1080",
+  "shoulder-press":"https://www.johnsonfitness.fr/cdn/shop/files/matrix-versa-converging-shoulder-press-01.png?v=1796061892&width=1080",
+  "lat-pulldown-arms":"https://www.johnsonfitness.fr/cdn/shop/files/matrix-versa-diverging-lat-pulldown-01.png?v=1796061892&width=1080",
+  "rameur":"https://www.johnsonfitness.fr/cdn/shop/files/matrix-rower-rower-01.png?v=1795090249&width=1080",
+  "climbmill":"https://www.johnsonfitness.fr/cdn/shop/files/matrix-endurance-climbmill-escalier-d-entrainement-01.png?v=1796120890&width=1080",
+  "velo-spinning":"https://www.casalsport.com/img/S/GRP/ST/AIG29282707.jpg"
+};
 const externalMedia={
   "velo-spinning":{url:"https://www.casalsport.com/fr/cas/velo-d-appartement-serie-16-laroq-cmvc16",image:"https://www.casalsport.com/img/S/GRP/ST/AIG29282707.jpg",label:"LAROQ · SÉRIE 16",note:"Photo du vélo d'appartement LAROQ CMVC16 Série 16, correspondant au modèle de la fiche Casal Sport."}
 };
@@ -123,7 +138,7 @@ function store(key,val){try{localStorage.setItem(key,JSON.stringify(val));return
 let favorites=load('gymLibraryFavorites',[]),notes=load('gymLibraryNotes',{});
 const $=id=>document.getElementById(id);
 function renderFilters(){$('filters').innerHTML=categories.map(c=>`<button class="filter ${c===active?'active':''}" data-cat="${c}">${c}</button>`).join('');$('filters').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.cat;renderFilters();render()}))}
-function render(){const q=$('search').value.trim().toLocaleLowerCase('fr');const list=exercises.filter(x=>(active==='Tous'||x.category===active)&&(!onlyFav||favorites.includes(x.id))&&(`${x.name} ${x.fr} ${x.muscles} ${x.category} ${x.abbr}`.toLocaleLowerCase('fr').includes(q)));$('count').textContent=list.length+' / '+exercises.length+' exercices';$('empty').style.display=list.length?'none':'block';$('grid').innerHTML=list.map(x=>`<article class="card" data-id="${x.id}" tabindex="0"><div class="art">${matrixVideos[x.id]?'<img class="card-visual" src="https://i.ytimg.com/vi/'+matrixVideos[x.id]+'/hqdefault.jpg" alt="Aperçu de la vidéo officielle Matrix pour '+x.fr+'" loading="lazy">':externalMedia[x.id]?'<img class="card-visual" src="'+externalMedia[x.id].image+'" alt="Vélo LAROQ" loading="lazy">':'<div class="matrix-placeholder"><span>MATRIX FITNESS</span><strong>'+x.name+'</strong><small>Vidéo officielle à confirmer</small></div>'}<span class="num">${String(exercises.indexOf(x)+1).padStart(2,'0')}</span><button class="star" data-star="${x.id}">${favorites.includes(x.id)?'★':'☆'}</button></div><div class="cardbody"><h2>${x.name}</h2><div class="fr">${x.fr}</div><span class="tag">${x.category}</span></div></article>`).join('');$('grid').querySelectorAll('.card').forEach(c=>{c.addEventListener('click',()=>openExercise(c.dataset.id));c.addEventListener('keydown',e=>{if(e.key==='Enter')openExercise(c.dataset.id)})});$('grid').querySelectorAll('[data-star]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();toggleFav(b.dataset.star)}))}
+function render(){const q=$('search').value.trim().toLocaleLowerCase('fr');const list=exercises.filter(x=>(active==='Tous'||x.category===active)&&(!onlyFav||favorites.includes(x.id))&&(`${x.name} ${x.fr} ${x.muscles} ${x.category} ${x.abbr}`.toLocaleLowerCase('fr').includes(q)));$('count').textContent=list.length+' / '+exercises.length+' exercices';$('empty').style.display=list.length?'none':'block';$('grid').innerHTML=list.map(x=>`<article class="card" data-id="${x.id}" tabindex="0"><div class="art">${cardImages[x.id]?'<img class="card-visual" src="'+cardImages[x.id]+'" alt="Machine '+x.fr+'" loading="lazy">':'<div class="matrix-placeholder"><strong>'+x.name+'</strong><small>Photo de la machine à ajouter</small></div>'}<span class="num">${String(exercises.indexOf(x)+1).padStart(2,'0')}</span><button class="star" data-star="${x.id}">${favorites.includes(x.id)?'★':'☆'}</button></div><div class="cardbody"><h2>${x.name}</h2><div class="fr">${x.fr}</div><span class="tag">${x.category}</span></div></article>`).join('');$('grid').querySelectorAll('.card').forEach(c=>{c.addEventListener('click',()=>openExercise(c.dataset.id));c.addEventListener('keydown',e=>{if(e.key==='Enter')openExercise(c.dataset.id)})});$('grid').querySelectorAll('[data-star]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();toggleFav(b.dataset.star)}))}
 function toggleFav(id){favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];store('gymLibraryFavorites',favorites);render();if(current===id)updateModalFav()}
 function updateModalFav(){$('modalFav').textContent=favorites.includes(current)?'★ Retirer des favoris':'☆ Ajouter aux favoris'}
 
