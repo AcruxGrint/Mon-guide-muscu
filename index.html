@@ -286,21 +286,23 @@ function normalizeSheetPrograms(table){
  const cols=(table.cols||[]).map(c=>headerKey(c.label||c.id));
  const find=(names)=>cols.findIndex(c=>names.includes(c));
  const ix={
-  program:find(['programme','programmes','nom du programme','nom programme','nom de programme','programme nom','nom']),
-  session:find(['seance','nom de la seance','nom seance','session','entrainement']),
-  exercise:find(['machine','nom de la machine','materiel','exercice','nom exercice','mouvement']),
+  program:find(['seance','nom de la seance','nom seance','session','programme','nom du programme']),
+  exercise:find(['exercice','nom exercice','machine','nom de la machine','materiel']),
   sets:find(['sets','series','nombre de series','nb series']),
   reps:find(['repetitions','reps','repetition','nombre de repetitions']),
-  weight:find(['poids','charge','poids kg','charge kg'])
+  weight:find(['poids','charge','poids kg','charge kg']),
+  muscles:find(['muscles principaux','muscles']),
+  equipment:find(['materiel','machine']),
+  notes:find(['notes'])
  };
- if(ix.program<0||ix.exercise<0)throw new Error('Colonnes du programme ou de la machine introuvables. En-têtes détectés : '+cols.join(', '));
- const out=[];let currentProgram='',currentSession='';
+ if(ix.program<0||ix.exercise<0)throw new Error('Colonnes Séance ou Exercice introuvables. En-têtes détectés : '+cols.slice(0,12).join(', '));
+ const out=[];
  (table.rows||[]).forEach(r=>{
   const c=r.c||[];const get=k=>ix[k]>=0?cellVal(c[ix[k]]):'';
-  const p=String(get('program')||'').trim();if(p)currentProgram=p;
-  const se=String(get('session')||'').trim();if(se)currentSession=se;
-  const ex=String(get('exercise')||'').trim();if(!currentProgram||!ex)return;
-  out.push({name:currentProgram,session:currentSession,exercise:ex,sets:String(get('sets')??'').trim(),reps:String(get('reps')??'').trim(),weight:String(get('weight')??'').trim()});
+  const program=String(get('program')||'').trim();
+  const exercise=String(get('exercise')||'').trim();
+  if(!program||!exercise)return;
+  out.push({name:program,session:program,exercise,sets:String(get('sets')??'').trim(),reps:String(get('reps')??'').trim(),weight:String(get('weight')??'').trim(),muscles:String(get('muscles')||'').trim(),equipment:String(get('equipment')||'').trim(),notes:String(get('notes')||'').trim()});
  });
  return out;
 }
@@ -322,7 +324,7 @@ function renderSheetPrograms(){
  }));
 }
 function sheetProgramRows(v){
- return '<div style="font-size:.88rem;line-height:1.65"><div style="font-weight:650;margin-bottom:6px">'+escapeHtml(v.name)+'</div>'+v.items.map(it=>'<div style="padding:7px 0;border-top:1px solid var(--line,#333)"><strong>'+escapeHtml(it.exercise)+'</strong>'+(it.session?' <span class="muted">· '+escapeHtml(it.session)+'</span>':'')+'<div class="muted">'+(it.sets?escapeHtml(it.sets)+' séries':'Séries —')+' · '+(it.reps?escapeHtml(it.reps)+' répétitions':'Répétitions —')+' · '+(it.weight?escapeHtml(it.weight)+' kg':'Poids à définir')+'</div></div>').join('')+'</div>';
+ return '<div style="font-size:.88rem;line-height:1.65"><div style="font-weight:650;margin-bottom:6px">'+escapeHtml(v.name)+'</div>'+v.items.map(it=>'<div style="padding:7px 0;border-top:1px solid var(--line,#333)"><strong>'+escapeHtml(it.exercise)+'</strong>'+(it.equipment?' <span class="muted">· '+escapeHtml(it.equipment)+'</span>':'')+'<div class="muted">'+(it.sets?escapeHtml(it.sets)+' séries':'Séries —')+' · '+(it.reps?escapeHtml(it.reps)+' répétitions':'Répétitions —')+' · '+(it.weight?escapeHtml(it.weight)+' kg':'Poids à définir')+'</div>'+(it.muscles?'<div class="muted">'+escapeHtml(it.muscles)+'</div>':'')+(it.notes?'<div class="muted">'+escapeHtml(it.notes)+'</div>':'')+'</div>').join('')+'</div>';
 }
 function loadSheetPrograms(){
  const status=$('sheetProgramsStatus');if(!status)return;status.textContent='Connexion à Google Sheets…';status.className='data-status';
