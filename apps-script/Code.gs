@@ -9,11 +9,12 @@ const GL = {
 };
 
 function setupPersonalPassword() {
-  const ui = SpreadsheetApp.getUi();
-  const answer = ui.prompt('Mot de passe Gym Library', 'Choisis un mot de passe personnel (12 caractères minimum). Il sera stocké sous forme de hash.', ui.ButtonSet.OK_CANCEL);
-  if (answer.getSelectedButton() !== ui.Button.OK) return;
-  const password = answer.getResponseText();
-  if (!password || password.length < 12) { ui.alert('Choisis au moins 12 caractères.'); return; }
+  // Remplace temporairement cette valeur par ton mot de passe (12 caractères minimum).
+  // Après exécution réussie, remets la valeur ci-dessous à 'A_REMPLACER' et enregistre.
+  const password = 'A_REMPLACER';
+  if (!password || password === 'A_REMPLACER' || password.length < 12) {
+    throw new Error('Modifie temporairement la constante password avec ton mot de passe (12 caractères minimum).');
+  }
   const salt = Utilities.getUuid() + Utilities.getUuid();
   PropertiesService.getScriptProperties().setProperties({
     GL_PASSWORD_SALT: salt,
@@ -21,7 +22,7 @@ function setupPersonalPassword() {
     GL_FAILED_ATTEMPTS: '0',
     GL_LOCK_UNTIL: '0'
   });
-  ui.alert('Mot de passe configuré. Il ne figure pas dans le code.');
+  Logger.log('Mot de passe configuré. Le hash est enregistré dans les propriétés du script.');
 }
 
 function doPost(e) {
