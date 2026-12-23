@@ -309,7 +309,7 @@ function normalizeSheetPrograms(table){
 }
 function programFamily(name){
  const raw=String(name||'').trim();
- const m=raw.match(/^(.*?)\s*-\s*(\\d+)\s*$/);
+ const m=raw.match(/^(.*?)\s*-\s*(\d+)\s*$/);
  if(!m)return {family:raw,version:1,label:raw};
  return {family:m[1].trim().replace(/\s+/g,' '),version:Number(m[2]),label:raw};
 }
