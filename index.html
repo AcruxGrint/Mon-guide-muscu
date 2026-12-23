@@ -24,7 +24,7 @@
 .calendar-day{color:var(--muted);font-weight:700}.calendar-cell{background:var(--panel);border:1px solid transparent;color:var(--muted);position:relative}
 .calendar-cell.has-session{border-color:#7969b5;background:#302a43;color:#fff;font-weight:800}.calendar-cell.today{outline:1px solid var(--accent)}
 .calendar-cell small{position:absolute;bottom:2px;right:4px;font-size:.55rem;color:#d4c9ff}
-.session-list,.program-list{display:grid;gap:8px;margin:12px 0}
+.session-list,.program-list{display:grid;gap:8px;margin:12px 0}.program-filter-row{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin-top:12px}.program-filter-row button{flex:0 0 auto;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--muted);padding:8px 11px;font:inherit;font-size:.74rem}.program-filter-row button.active{background:var(--accent);border-color:var(--accent);color:#171321;font-weight:750}.program-last-note{margin-top:6px;padding:7px 9px;border-radius:8px;background:rgba(185,165,255,.08);font-size:.72rem;color:#c9c1dc;line-height:1.4}.calendar-cell{min-height:48px;flex-direction:column;gap:1px;padding:3px 1px}.calendar-cell .calendar-program-tag{font-size:.48rem;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;padding:1px 3px;border-radius:4px}.calendar-cell.has-session{background:#242333;border-color:#51486c}@media(min-width:620px){.calendar-cell{min-height:54px}.calendar-cell .calendar-program-tag{font-size:.58rem}}
 .session-item,.program-item{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:11px}
 .session-item strong,.program-item strong{display:block;font-size:.85rem}.session-item span,.program-item span{font-size:.73rem;color:var(--muted)}
 .program-ex-row{display:grid;grid-template-columns:1fr 70px 70px;gap:6px;align-items:center;margin:7px 0}
@@ -69,17 +69,17 @@
 <section id="programsPanel" class="workspace-panel">
 <h2 class="panel-title">Mes programmes</h2>
 <p class="panel-intro">Tes séances enregistrées dans Google Sheets. La dernière version de chaque programme est sélectionnée automatiquement.</p>
-<div class="chart-wrap" id="sheetProgramsWrap"><div id="sheetProgramsStatus" class="data-status">Connexion à l’onglet Programmes…</div><button id="refreshSheetPrograms" class="subbtn" type="button">↻ Actualiser les programmes</button><div id="sheetProgramsList" class="program-list"></div></div>
+<div class="chart-wrap" id="sheetProgramsWrap"><div id="sheetProgramsStatus" class="data-status">Connexion à l’onglet Programmes…</div><button id="refreshSheetPrograms" class="subbtn" type="button">↻ Actualiser les programmes</button><div class="program-filter-row" id="programFilters"><button type="button" class="active" data-program-filter="all">Tous</button><button type="button" data-program-filter="full">Full body</button><button type="button" data-program-filter="upper">Haut du corps</button><button type="button" data-program-filter="lower">Bas du corps</button><button type="button" data-program-filter="other">Autres</button></div><div id="sheetProgramsList" class="program-list"></div></div>
 </section>
 <section id="workoutPanel" class="workspace-panel">
 <div id="workoutBuilder" class="workout-builder open" aria-live="polite">
- <div class="workout-row-head"><div><div class="eyebrow">ENTRAÎNEMENT</div><h2 id="workoutTitle" class="panel-title">Séance en cours</h2></div><button id="cancelWorkout" class="subbtn" type="button">Abandonner</button></div>
+ <div class="workout-row-head"><div><div class="eyebrow">ENTRAÎNEMENT</div><h2 id="workoutTitle" class="panel-title">Séance en cours</h2></div><button id="cancelWorkout" class="subbtn" type="button">Supprimer la séance</button></div>
  <p class="workout-help">Coche uniquement les exercices réellement terminés. Seuls ceux cochés seront ajoutés à ton historique.</p>
  <label class="fr" for="workoutOverallNote">Note générale de la séance</label><textarea id="workoutOverallNote" class="panel-textarea" placeholder="Comment s’est passée ta séance ?"></textarea>
  <div id="workoutRows"></div>
  <div class="workout-row"><label class="fr" for="workoutAddSelect">Ajouter un exercice</label><div class="panel-row"><select id="workoutAddSelect" class="panel-select"></select><button id="workoutAdd" class="subbtn" type="button">＋ Ajouter</button></div></div>
  <div class="workout-row"><label class="fr" for="workoutEndpoint">Adresse de la passerelle Google Sheets</label><input id="workoutEndpoint" class="panel-input" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="url"><p class="workout-help">À configurer une seule fois après le déploiement Apps Script. L’adresse sera mémorisée sur cet appareil.</p><label class="fr" for="workoutPassword">Mot de passe personnel</label><input id="workoutPassword" class="panel-input" type="password" placeholder="Mot de passe" autocomplete="current-password"></div>
- <div class="workout-actions"><button id="saveWorkout" class="subbtn primary" type="button">Enregistrer la séance</button><button id="cancelWorkoutBottom" class="subbtn" type="button">Annuler</button></div><div id="workoutState" class="workout-state" role="status"></div>
+ <div class="workout-actions"><button id="saveWorkout" class="subbtn primary" type="button">Enregistrer la séance</button><button id="cancelWorkoutBottom" class="subbtn" type="button">Supprimer la séance</button></div><div id="workoutState" class="workout-state" role="status"></div>
 </div>
 </section>
 <section id="progressPanel" class="workspace-panel">
@@ -190,7 +190,7 @@ let timerRemaining=60,timerInterval=null;function fmtTime(n){return String(Math.
 /* Modules programmes, progression et calendrier */
 const SHEET_ID='1eEUcLvZMZbbOkU2mXMSbBu9srWR2u0kAgA979crL2zk';
 const HISTORY_GID='1423671138';
-let historyRows=[],calendarCursor=new Date();calendarCursor.setDate(1);
+let historyRows=[],calendarCursor=new Date(),programCategoryFilter='all';calendarCursor.setDate(1);
 let programs=load('gymLibraryPrograms',[]);
 const fmtNumber=n=>Number(n||0).toLocaleString('fr-FR',{maximumFractionDigits:1});
 function switchPanel(name){
@@ -279,17 +279,18 @@ function renderExerciseProgress(){
  $('progressDetails').innerHTML='<div class="session-item"><strong>'+escapeHtml(name)+'</strong><span>Meilleur poids : '+fmtNumber(best)+' kg · Meilleur volume : '+fmtNumber(bestVol)+' kg · '+rows.length+' entrées</span></div>';
 }
 const monthNames=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function programCategory(name){const k=headerKey(name);if(/full\s*body|fullbody/.test(k))return 'full';if(/haut|upper/.test(k))return 'upper';if(/bas|lower/.test(k))return 'lower';return 'other'}
+function programColor(name){return ({full:'#9b83e6',upper:'#4f9bd6',lower:'#d58b45',other:'#4baf91'})[programCategory(name)]}
+function shortProgramName(name){const k=programCategory(name);if(k==='full')return 'Full';if(k==='upper')return 'Haut';if(k==='lower')return 'Bas';return String(name||'Séance').replace(/\s*[-–—]\s*\d+\s*$/,'').slice(0,7)}
 function renderCalendar(){
  const y=calendarCursor.getFullYear(),m=calendarCursor.getMonth();$('calMonth').textContent=monthNames[m]+' '+y;
- const first=new Date(y,m,1),start=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate();
- const counts={};historyRows.forEach(r=>{const k=r.date.getFullYear()+'-'+r.date.getMonth()+'-'+r.date.getDate();counts[k]=(counts[k]||0)+1});
- const today=new Date(),headers=['L','M','M','J','V','S','D'];
- $('calendarGrid').innerHTML=headers.map(x=>'<div class="calendar-day">'+x+'</div>').join('');
+ const first=new Date(y,m,1),start=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate(),grouped={};
+ historyRows.forEach(r=>{const k=dateKey(r.date);(grouped[k]??=[]).push(r)});
+ const today=new Date(),headers=['L','M','M','J','V','S','D'];$('calendarGrid').innerHTML=headers.map(x=>'<div class="calendar-day">'+x+'</div>').join('');
  for(let i=0;i<start;i++)$('calendarGrid').insertAdjacentHTML('beforeend','<div></div>');
- for(let d=1;d<=days;d++){const k=y+'-'+m+'-'+d,n=counts[k]||0,ist=d===today.getDate()&&m===today.getMonth()&&y===today.getFullYear();$('calendarGrid').insertAdjacentHTML('beforeend','<div class="calendar-cell '+(n?'has-session ':'')+(ist?'today':'')+'">'+d+(n?'<small>'+n+'</small>':'')+'</div>')}
- const list=historyRows.filter(r=>r.date.getFullYear()===y&&r.date.getMonth()===m);
- const grouped={};list.forEach(r=>{const k=dateKey(r.date);(grouped[k]??=[]).push(r)});
- $('calendarSessions').innerHTML=Object.keys(grouped).sort().reverse().map(k=>{const rs=grouped[k];return '<div class="session-item"><strong>'+new Date(k+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+' · '+rs.length+' exercices</strong><span>'+escapeHtml([...new Set(rs.map(r=>r.session))].join(', '))+' · '+escapeHtml([...new Set(rs.map(r=>r.muscles).filter(Boolean))].join(', '))+'</span></div>'}).join('')||'<p class="panel-intro">Aucune séance enregistrée ce mois-ci.</p>';
+ for(let d=1;d<=days;d++){const k=dateKey(new Date(y,m,d)),rs=grouped[k]||[],names=[...new Set(rs.map(r=>r.session))],name=names[0]||'',tag=names.length?'<span class="calendar-program-tag" style="background:'+programColor(name)+'">'+escapeHtml(shortProgramName(name))+'</span>':'',ist=d===today.getDate()&&m===today.getMonth()&&y===today.getFullYear();$('calendarGrid').insertAdjacentHTML('beforeend','<div class="calendar-cell '+(rs.length?'has-session ':'')+(ist?'today':'')+'" title="'+escapeHtml(names.join(', '))+'">'+d+tag+'</div>')}
+ const monthGroups={};historyRows.filter(r=>r.date.getFullYear()===y&&r.date.getMonth()===m).forEach(r=>{const k=dateKey(r.date);(monthGroups[k]??=[]).push(r)});
+ $('calendarSessions').innerHTML=Object.keys(monthGroups).sort().reverse().map(k=>{const rs=monthGroups[k],names=[...new Set(rs.map(r=>r.session))];return '<div class="session-item"><strong>'+new Date(k+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+' · '+rs.length+' exercices</strong><span>'+names.map(n=>'<span style="color:'+programColor(n)+';font-weight:700">● '+escapeHtml(n)+'</span>').join(' · ')+' · '+escapeHtml([...new Set(rs.map(r=>r.muscles).filter(Boolean))].join(', '))+'</span></div>'}).join('')||'<p class="panel-intro">Aucune séance enregistrée ce mois-ci.</p>';
 }
 $('calPrev').addEventListener('click',()=>{calendarCursor.setMonth(calendarCursor.getMonth()-1);renderCalendar()});
 $('calNext').addEventListener('click',()=>{calendarCursor.setMonth(calendarCursor.getMonth()+1);renderCalendar()});
@@ -382,28 +383,14 @@ function findExerciseForSheet(name){
  }
  return exercises.find(e=>key.includes(headerKey(e.fr))||headerKey(e.fr).includes(key));
 }
+function latestExerciseHistory(programExercise){const target=findExerciseForSheet(programExercise),key=headerKey(programExercise);const matches=historyRows.filter(r=>{const ex=findExerciseForSheet(r.exercise);return target&&ex?target.id===ex.id:headerKey(r.exercise)===key});return matches.length?matches[matches.length-1]:null}
 function renderSheetPrograms(){
- const root=$('sheetProgramsList');if(!root)return;
- const groups={};
- sheetPrograms.forEach(row=>{
-  const p=programFamily(row.name);const key=headerKey(p.family);
-  if(!groups[key])groups[key]={family:p.family,versions:{}};
-  const v=groups[key].versions[p.version]??={name:p.label,version:p.version,items:[]};
-  v.items.push(row);
- });
- const groupKeys=Object.keys(groups).sort((a,b)=>a.localeCompare(b,'fr'));
- root.innerHTML=groupKeys.map((key,i)=>{
-  const group=groups[key],versions=Object.values(group.versions).sort((a,b)=>a.version-b.version),latest=versions[versions.length-1];
-  return '<div class="program-item" style="padding:16px;margin:12px 0;border:1px solid var(--line,#34394a);border-radius:14px;background:rgba(255,255,255,.025)"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong style="font-size:1.05rem">'+escapeHtml(group.family.replace(/_/g,' '))+'</strong><span style="font-size:.76rem;color:var(--muted,#aab1c0)">'+versions.length+' version'+(versions.length>1?'s':'')+'</span></div><label style="display:block;margin:10px 0 5px">Version du programme</label><select class="panel-select" data-sheet-version="'+i+'">'+versions.slice().reverse().map(v=>'<option value="'+v.version+'" '+(v.version===latest.version?'selected':'')+'>'+escapeHtml(v.name)+(v.version===latest.version?' · plus récente':'')+'</option>').join('')+'</select><div data-sheet-detail="'+i+'" style="margin-top:12px">'+sheetProgramRows(latest)+'</div></div>';
- }).join('')||'<p class="panel-intro">Aucun programme exploitable trouvé dans cet onglet.</p>';
- root.querySelectorAll('[data-sheet-version]').forEach((sel,i)=>sel.addEventListener('change',()=>{
-  const group=groups[groupKeys[i]],v=group.versions[sel.value];
-  const detail=root.querySelector('[data-sheet-detail="'+i+'"]');
-  detail.innerHTML=sheetProgramRows(v);
-  bindSheetExerciseButtons(detail);
- }));
- bindSheetExerciseButtons(root);
- root.querySelectorAll('[data-sheet-version]').forEach((sel,i)=>{const btn=document.createElement('button');btn.type='button';btn.className='subbtn primary';btn.style.width='100%';btn.style.marginTop='10px';btn.textContent='Démarrer cette séance';btn.addEventListener('click',()=>startWorkout(groups[groupKeys[i]].versions[sel.value]));root.querySelector('[data-sheet-detail="'+i+'"]').after(btn);});
+ const root=$('sheetProgramsList');if(!root)return;const groups={};
+ sheetPrograms.forEach(row=>{const p=programFamily(row.name),key=headerKey(p.family);if(!groups[key])groups[key]={family:p.family,versions:{}};const v=groups[key].versions[p.version]??={name:p.label,version:p.version,items:[]};v.items.push(row)});
+ const groupKeys=Object.keys(groups).filter(key=>programCategory(groups[key].family)===programCategoryFilter||programCategoryFilter==='all').sort((a,b)=>a.localeCompare(b,'fr'));
+ root.innerHTML=groupKeys.map((key,i)=>{const group=groups[key],versions=Object.values(group.versions).sort((a,b)=>a.version-b.version),latest=versions[versions.length-1];return '<div class="program-item" style="padding:16px;margin:12px 0;border:1px solid var(--line,#34394a);border-radius:14px;background:rgba(255,255,255,.025)"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong style="font-size:1.05rem">'+escapeHtml(group.family.replace(/_/g,' '))+'</strong><span style="font-size:.76rem;color:var(--muted,#aab1c0)">'+versions.length+' version'+(versions.length>1?'s':'')+'</span></div><label style="display:block;margin:10px 0 5px">Version du programme</label><select class="panel-select" data-sheet-version="'+i+'">'+versions.slice().reverse().map(v=>'<option value="'+v.version+'" '+(v.version===latest.version?'selected':'')+'>'+escapeHtml(v.name)+(v.version===latest.version?' · plus récente':'')+'</option>').join('')+'</select><div data-sheet-detail="'+i+'" style="margin-top:12px">'+sheetProgramRows(latest)+'</div></div>'}).join('')||'<p class="panel-intro">Aucun programme dans cette catégorie.</p>';
+ root.querySelectorAll('[data-sheet-version]').forEach((sel,i)=>sel.addEventListener('change',()=>{const v=groups[groupKeys[i]].versions[sel.value],detail=root.querySelector('[data-sheet-detail="'+i+'"]');detail.innerHTML=sheetProgramRows(v);bindSheetExerciseButtons(detail)}));bindSheetExerciseButtons(root);
+ root.querySelectorAll('[data-sheet-version]').forEach((sel,i)=>{const btn=document.createElement('button');btn.type='button';btn.className='subbtn primary';btn.style.width='100%';btn.style.marginTop='10px';btn.textContent='Démarrer cette séance';btn.addEventListener('click',()=>startWorkout(groups[groupKeys[i]].versions[sel.value]));root.querySelector('[data-sheet-detail="'+i+'"]').after(btn)});
 }
 
 let activeWorkout=null,workoutBusy=false,workoutPollTimer=null,workoutFrame=null;
@@ -422,7 +409,7 @@ function renderWorkoutRows(){
 }
 function updateWorkoutField(i,input){const r=activeWorkout?.rows[i];if(!r)return;const field=input.dataset.field;if(field==='done'){r.done=input.checked;renderWorkoutRows();return;}if(field==='id'){r.id=input.value;const ex=exercises.find(e=>e.id===r.id);if(ex){r.exercise=ex.name;r.custom='';r.muscles=ex.muscles;r.equipment='';r.image=cardImages[ex.id]||'';}else{r.exercise='';r.custom='';}renderWorkoutRows();return;}r[field]=input.value;}
 function addWorkoutExercise(){if(!activeWorkout)return;const id=$('workoutAddSelect').value;if(!id)return;const ex=exercises.find(e=>e.id===id);activeWorkout.rows.push({id:ex?ex.id:'custom',exercise:ex?ex.name:'',custom:'',sets:'',weight:'',reps:'',notes:'',muscles:ex?ex.muscles:'',equipment:'',image:ex?(cardImages[ex.id]||''):'',done:false});$('workoutAddSelect').value='';renderWorkoutRows();}
-function closeWorkout(){if(workoutBusy)return;activeWorkout=null;$('workoutBuilder').classList.remove('open');$('workoutPassword').value='';}
+function closeWorkout(){if(workoutBusy||!activeWorkout)return;if(!confirm('Supprimer cette séance en cours ? Les exercices et les notes non enregistrés seront perdus.'))return;activeWorkout=null;$('workoutBuilder').classList.remove('open');$('workoutPassword').value='';$('workoutOverallNote').value='';$('workoutRows').innerHTML='';$('workoutState').textContent='Séance supprimée.';switchPanel('programs');window.scrollTo({top:0,behavior:'smooth'});}
 function workoutStatus(id,endpoint,attempt){
  window.gymWorkoutStatusCallback=function(result){if(result&&result.pending){if(attempt<25){workoutPollTimer=setTimeout(()=>workoutStatus(id,endpoint,attempt+1),1000);return;}$('workoutState').textContent='La réponse tarde. Vérifie l’historique avant de réessayer : la demande peut avoir été enregistrée.';workoutBusy=false;$('saveWorkout').disabled=false;return;}workoutBusy=false;$('saveWorkout').disabled=false;if(result&&result.ok){$('workoutState').textContent='✓ '+result.message;loadHistory();activeWorkout=null;$('workoutBuilder').classList.remove('open');$('workoutPassword').value='';}else{$('workoutState').textContent='Échec : '+(result?.message||'réponse invalide')+' Tu peux corriger puis réessayer.';}};
  const old=document.getElementById('workoutStatusScript');if(old)old.remove();const script=document.createElement('script');script.id='workoutStatusScript';script.onerror=()=>{if(attempt<25)workoutPollTimer=setTimeout(()=>workoutStatus(id,endpoint,attempt+1),1000);else{$('workoutState').textContent='Impossible de vérifier le résultat. Consulte l’historique avant tout nouvel essai.';workoutBusy=false;$('saveWorkout').disabled=false;}};script.src=endpoint+'?id='+encodeURIComponent(id)+'&callback=gymWorkoutStatusCallback&v='+Date.now();document.head.appendChild(script);
@@ -448,8 +435,9 @@ function sheetProgramRows(v){
   if(it.sets)metrics.push(escapeHtml(it.sets)+' séries');
   if(it.reps)metrics.push(escapeHtml(it.reps)+' répétitions');
   if(it.weight)metrics.push(escapeHtml(it.weight)+' kg');
-  const hasMetrics=metrics.length>0;
-  return '<button type="button" data-open-sheet-exercise="'+(ex?ex.id:'')+'" '+(ex?'':'disabled')+' style="width:100%;display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line,#34394a);border-radius:11px;background:rgba(255,255,255,.018);color:inherit;text-align:left;font:inherit;cursor:'+(ex?'pointer':'default')+'">'+(image?'<img src="'+image+'" alt="" loading="lazy" style="width:72px;height:68px;object-fit:contain;flex:0 0 72px;border-radius:8px;background:#fff;padding:3px">':'<div style="width:72px;height:68px;flex:0 0 72px;border-radius:8px;background:rgba(150,150,170,.12);display:grid;place-items:center;font-size:1.8rem">'+(ex?ex.icon:'🏋️')+'</div>')+'<div style="min-width:0;flex:1"><strong style="display:block;font-size:.94rem;line-height:1.3">'+escapeHtml(it.exercise)+'</strong>'+(hasMetrics?'<div style="font-size:.82rem;color:var(--muted,#aab1c0);margin-top:5px">'+metrics.join(' <span style="opacity:.45">·</span> ')+'</div>':'')+(!hasMetrics&&it.notes?'<div style="font-size:.82rem;color:var(--muted,#aab1c0);margin-top:5px">'+escapeHtml(it.notes)+'</div>':'')+'</div></button>';
+  const hasMetrics=metrics.length>0,last=latestExerciseHistory(it.exercise);
+  const lastLine=last?'<div class="program-last-note"><strong>Dernière séance · '+last.date.toLocaleDateString('fr-FR')+'</strong>'+(last.sets||last.reps||last.weight?'<br>'+[last.sets?last.sets+' séries':'',last.reps?last.reps+' reps':'',last.weight?last.weight+' kg':''].filter(Boolean).join(' · '):'')+(last.notes?'<br>Note : '+escapeHtml(last.notes):'')+'</div>':'';
+  return '<button type="button" data-open-sheet-exercise="'+(ex?ex.id:'')+'" '+(ex?'':'disabled')+' style="width:100%;display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line,#34394a);border-radius:11px;background:rgba(255,255,255,.018);color:inherit;text-align:left;font:inherit;cursor:'+(ex?'pointer':'default')+'">'+(image?'<img src="'+image+'" alt="" loading="lazy" style="width:72px;height:68px;object-fit:contain;flex:0 0 72px;border-radius:8px;background:#fff;padding:3px">':'<div style="width:72px;height:68px;flex:0 0 72px;border-radius:8px;background:rgba(150,150,170,.12);display:grid;place-items:center;font-size:1.8rem">'+(ex?ex.icon:'🏋️')+'</div>')+'<div style="min-width:0;flex:1"><strong style="display:block;font-size:.94rem;line-height:1.3">'+escapeHtml(it.exercise)+'</strong>'+(hasMetrics?'<div style="font-size:.82rem;color:var(--muted,#aab1c0);margin-top:5px">'+metrics.join(' <span style="opacity:.45">·</span> ')+'</div>':'')+(!hasMetrics&&it.notes?'<div style="font-size:.82rem;color:var(--muted,#aab1c0);margin-top:5px">'+escapeHtml(it.notes)+'</div>':'')+lastLine+'</div></button>';
  }).join('')+'</div>';
 }
 function loadSheetPrograms(){
@@ -475,7 +463,7 @@ function renderPrograms(){
  $('programList').querySelectorAll('[data-delete-program]').forEach(b=>b.addEventListener('click',()=>{programs.splice(+b.dataset.deleteProgram,1);store('gymLibraryPrograms',programs);renderPrograms()}));
  $('programList').querySelectorAll('[data-load-program]').forEach(b=>b.addEventListener('click',()=>fillProgramEditor(programs[+b.dataset.loadProgram])));
 }
-renderCalendar();$('refreshHistory').addEventListener('click',loadHistory);$('refreshSheetPrograms').addEventListener('click',loadSheetPrograms);$('workoutAdd').addEventListener('click',addWorkoutExercise);$('saveWorkout').addEventListener('click',saveWorkout);$('cancelWorkout').addEventListener('click',closeWorkout);$('cancelWorkoutBottom').addEventListener('click',closeWorkout);loadHistory();
+renderCalendar();document.querySelectorAll('[data-program-filter]').forEach(b=>b.addEventListener('click',()=>{programCategoryFilter=b.dataset.programFilter;document.querySelectorAll('[data-program-filter]').forEach(x=>x.classList.toggle('active',x===b));renderSheetPrograms()}));$('refreshHistory').addEventListener('click',loadHistory);$('refreshSheetPrograms').addEventListener('click',loadSheetPrograms);$('workoutAdd').addEventListener('click',addWorkoutExercise);$('saveWorkout').addEventListener('click',saveWorkout);$('cancelWorkout').addEventListener('click',closeWorkout);$('cancelWorkoutBottom').addEventListener('click',closeWorkout);loadHistory();
 
 try{renderFilters();render();if(exercises.length!==18)throw new Error('La bibliothèque ne contient pas les 18 exercices attendus.')}catch(err){$('error').style.display='block';$('error').textContent='Erreur de chargement : '+err.message;console.error(err)}
 $('search').addEventListener('input',render);$('favToggle').addEventListener('click',()=>{onlyFav=!onlyFav;$('favToggle').classList.toggle('active',onlyFav);$('favToggle').textContent=onlyFav?'★ Tous les exercices':'☆ Mes favoris';render()});$('modalFav').addEventListener('click',()=>{if(current)toggleFav(current)});$('save').addEventListener('click',()=>{if(!current)return;notes[current]=$('note').value;$('status').textContent=store('gymLibraryNotes',notes)?'Enregistré sur cet appareil':'Stockage indisponible'});$('close').addEventListener('click',closeModal);$('backdrop').addEventListener('click',e=>{if(e.target===$('backdrop'))closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
