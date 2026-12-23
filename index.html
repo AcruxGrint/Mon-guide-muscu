@@ -312,8 +312,33 @@ function programFamily(name){
 }
 function findExerciseForSheet(name){
  const key=headerKey(name);
- return exercises.find(e=>headerKey(e.fr)===key||headerKey(e.name)===key||headerKey(e.id)===key)
-  ||exercises.find(e=>key.includes(headerKey(e.fr))||headerKey(e.fr).includes(key));
+ const exact=exercises.find(e=>headerKey(e.fr)===key||headerKey(e.name)===key||headerKey(e.id)===key);
+ if(exact)return exact;
+ const aliases={
+  "abdominal":["abdominal","crunch machine","abdominal crunch","abdos"],
+  "hip-abduction":["hip abduction","abducteur","abducteurs","abduction","abductor"],
+  "hip-adduction":["hip adduction","adducteur","adducteurs","adduction","adductor"],
+  "biceps-curl":["biceps curl","curl biceps","biceps"],
+  "rameur":["rameur","rowing machine","rower"],
+  "climbmill":["climbmill","climb mill","escalier","stair climber"],
+  "velo-elliptique":["velo elliptique","elliptique","elliptical"],
+  "velo-spinning":["velo spinning","velo d appartement","velo appartement","bike","biking"],
+  "shoulder-press":["shoulder press","developpe epaules","presse epaules","epaules"],
+  "lat-pulldown-arms":["lat pulldown arms","tirage bras independants","tirage independant","diverging lat pulldown"],
+  "lat-pulldown-bar":["lat pulldown","tirage vertical","tirage poitrine","tirage nuque","tirage barre","lat pull down"],
+  "leg-curl":["leg curl","ischio","flexion jambes","seated leg curl"],
+  "leg-press":["leg press","presse a jambes","presse a cuisses","presse jambes"],
+  "leg-extension":["leg extension","extension jambes","quadriceps"],
+  "pec-fly":["pec fly","pec deck","butterfly","ecarte poitrine"],
+  "rear-delt":["rear delt","oiseau machine","reverse fly","arriere epaules"],
+  "chest-press":["chest press","developpe assis","presse poitrine"],
+  "triceps-press":["triceps press","extension triceps","triceps"]
+ };
+ for(const e of exercises){
+  const words=aliases[e.id]||[];
+  if(words.some(alias=>key===headerKey(alias)||key.includes(headerKey(alias))))return e;
+ }
+ return exercises.find(e=>key.includes(headerKey(e.fr))||headerKey(e.fr).includes(key));
 }
 function renderSheetPrograms(){
  const root=$('sheetProgramsList');if(!root)return;
