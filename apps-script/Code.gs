@@ -103,7 +103,7 @@ function glAppend_(payload, rows) {
   const values = rows.map((r, i) => {
     const sets = glNum_(r.sets), weight = glNum_(r.weight), reps = glNum_(r.reps);
     const line = Array(lastCol).fill('');
-    glPut_(line, ix.num, nextNum === null ? '' : nextNum + i);
+    glPut_(line, ix.num, nextNum === null ? '' : nextNum);
     glPut_(line, ix.date, date);
     glPut_(line, ix.session, String(payload.sessionName || 'Séance').slice(0, 100));
     glPut_(line, ix.muscles, String(r.muscles || '').slice(0, 200));
