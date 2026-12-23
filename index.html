@@ -340,7 +340,7 @@ function renderSheetPrograms(){
 function sheetProgramRows(v){
  return '<div style="display:grid;gap:9px">'+v.items.map(it=>{
   const ex=findExerciseForSheet(it.exercise);
-  const image=ex&&cardImages[ex.id]?cardImages[ex.id]:(it.image&&/^https?:\\/\\//i.test(it.image)?it.image:'');
+  const image=ex&&cardImages[ex.id]?cardImages[ex.id]:(it.image&&String(it.image).startsWith('http')?it.image:'');
   const metrics=[];
   if(it.sets)metrics.push(escapeHtml(it.sets)+' séries');
   if(it.reps)metrics.push(escapeHtml(it.reps)+' répétitions');
