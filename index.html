@@ -41,7 +41,7 @@
 .workout-builder{display:none;margin:14px 0;padding:14px;background:#1b1f28;border:1px solid #62558b;border-radius:14px}.workout-builder.open{display:block}.workout-row{padding:12px;margin:10px 0;border:1px solid var(--line);border-radius:12px;background:#151820}.workout-row-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.workout-row-head strong{font-size:.88rem}.workout-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:9px}.workout-fields label{font-size:.68rem;color:var(--muted)}.workout-fields input,.workout-row select,.workout-row textarea{width:100%;min-width:0;background:#101319;border:1px solid var(--line);border-radius:8px;color:white;padding:9px;font:inherit;font-size:.82rem;margin-top:4px}.workout-row textarea{min-height:48px}.workout-done{display:flex;align-items:center;gap:8px;margin-top:10px;color:#cfc5f5;font-size:.82rem}.workout-done input{width:19px;height:19px;accent-color:#b9a5ff}.workout-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.workout-actions button{flex:1;min-width:120px}.workout-help{font-size:.74rem;color:var(--muted);line-height:1.45;margin:7px 0}.workout-remove{border:1px solid #67464b;background:#302025;color:#ffd9dc;border-radius:8px;padding:6px 9px}.workout-state{font-size:.78rem;color:#cfc5f5;margin-top:10px;min-height:1.2em}@media(max-width:390px){.workout-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Vue séance dédiée */
-.workout-builder{display:block;margin:10px 0;padding:0;background:transparent;border:0}
+.workout-builder{display:none;margin:10px 0;padding:0;background:transparent;border:0}.workout-builder.open{display:block}
 .workout-row{display:flex;align-items:flex-start;gap:10px;padding:10px;margin:8px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel);transition:background .18s,border-color .18s}
 .workout-row.is-done{background:#183326;border-color:#4b9368}
 .workout-row-media{width:76px;height:76px;flex:0 0 76px;border-radius:9px;background:#101319;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -238,7 +238,7 @@ function loadHistory(){
    historyRows=normalizeHistory(resp.table||{});
    if(!historyRows.length)throw new Error('Aucune ligne exploitable trouvée. Vérifie que l’onglet Historique est accessible et que les en-têtes sont sur la première ligne.');
    status.className='data-status ok';status.textContent='Historique connecté · '+historyRows.length+' lignes d’exercices chargées.';
-   renderProgress();renderCalendar();
+   renderProgress();renderCalendar();if(sheetPrograms.length)renderSheetPrograms();
   }catch(e){status.className='data-status err';status.textContent='Lecture impossible : '+e.message+' Tu peux vérifier que le partage Google Sheets est toujours réglé sur « Toute personne disposant du lien – Lecteur ».'}
   finally{delete window[callback];const old=document.getElementById('sheetJsonp');if(old)old.remove()}
  };
@@ -398,7 +398,7 @@ const workoutEndpointKey='gymLibraryAppsScriptUrl';
 function startWorkout(program){
  if(!program||!Array.isArray(program.items))return;
  activeWorkout={name:program.name||'Séance',rows:program.items.map((it,i)=>{const ex=findExerciseForSheet(it.exercise);return {id:ex?ex.id:'custom',exercise:ex?ex.name:it.exercise,custom:ex?'':it.exercise,sets:it.sets??'',weight:it.weight??'',reps:it.reps??'',notes:it.notes||'',muscles:it.muscles||(ex?ex.muscles:''),equipment:it.equipment||'',image:(ex&&cardImages[ex.id])||it.image||'',done:false}})};
- $('workoutTitle').textContent=program.name||'Séance';$('workoutOverallNote').value='';$('workoutEndpoint').value=localStorage.getItem(workoutEndpointKey)||'';$('workoutPassword').value='';$('workoutState').textContent='';
+ $('workoutBuilder').classList.add('open');$('workoutTitle').textContent=program.name||'Séance';$('workoutOverallNote').value='';$('workoutEndpoint').value=localStorage.getItem(workoutEndpointKey)||'';$('workoutPassword').value='';$('workoutState').textContent='';
  $('workoutAddSelect').innerHTML='<option value="">Choisir dans la bibliothèque…</option>'+exercises.map(e=>'<option value="'+escapeHtml(e.id)+'">'+escapeHtml(e.name)+'</option>').join('')+'<option value="custom">Autre exercice…</option>';
  renderWorkoutRows();switchPanel('workout');window.scrollTo({top:0,behavior:'smooth'});
 }
