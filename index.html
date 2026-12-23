@@ -287,12 +287,13 @@ function normalizeSheetPrograms(table){
  const find=(names)=>cols.findIndex(c=>names.includes(c));
  const ix={
   program:find(['seance','nom de la seance','nom seance','session','programme','nom du programme']),
-  exercise:find(['exercice','nom exercice','machine','nom de la machine','materiel']),
+  exercise:find(['exercice','nom exercice']),
   sets:find(['sets','series','nombre de series','nb series']),
   reps:find(['repetitions','reps','repetition','nombre de repetitions']),
   weight:find(['poids','charge','poids kg','charge kg']),
   muscles:find(['muscles principaux','muscles']),
-  equipment:find(['materiel','machine']),
+  equipment:find(['materiel']),
+  image:find(['image','photo','illustration']),
   notes:find(['notes'])
  };
  if(ix.program<0||ix.exercise<0)throw new Error('Colonnes Séance ou Exercice introuvables. En-têtes détectés : '+cols.slice(0,12).join(', '));
@@ -308,9 +309,9 @@ function normalizeSheetPrograms(table){
 }
 function programFamily(name){
  const raw=String(name||'').trim();
- const m=raw.match(/^(.*?)\\s*-\\s*(\\d+)\\s*$/);
+ const m=raw.match(/^(.*?)\s*-\s*(\\d+)\s*$/);
  if(!m)return {family:raw,version:1,label:raw};
- return {family:m[1].trim().replace(/\\s+/g,' '),version:Number(m[2]),label:raw};
+ return {family:m[1].trim().replace(/\s+/g,' '),version:Number(m[2]),label:raw};
 }
 function findExerciseForSheet(name){
  const key=headerKey(name);
