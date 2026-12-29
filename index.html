@@ -431,13 +431,14 @@ function sheetProgramRows(v){
  return '<div style="display:grid;gap:9px">'+v.items.map(it=>{
   const ex=findExerciseForSheet(it.exercise);
   const image=ex&&cardImages[ex.id]?cardImages[ex.id]:(it.image&&String(it.image).startsWith('http')?it.image:'');
-  const metrics=[];
-  if(it.sets)metrics.push(escapeHtml(it.sets)+' séries');
-  if(it.reps)metrics.push(escapeHtml(it.reps)+' répétitions');
-  if(it.weight)metrics.push(escapeHtml(it.weight)+' kg');
-  const hasMetrics=metrics.length>0,last=latestExerciseHistory(it.exercise);
-  const lastLine=last?'<div class="program-last-note"><strong>Dernière séance · '+last.date.toLocaleDateString('fr-FR')+'</strong>'+(last.sets||last.reps||last.weight?'<br>'+[last.sets?last.sets+' séries':'',last.reps?last.reps+' reps':'',last.weight?last.weight+' kg':''].filter(Boolean).join(' · '):'')+(last.notes?'<br>Note : '+escapeHtml(last.notes):'')+'</div>':'';
-  return '<button type="button" data-open-sheet-exercise="'+(ex?ex.id:'')+'" '+(ex?'':'disabled')+' style="width:100%;display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line,#34394a);border-radius:11px;background:rgba(255,255,255,.018);color:inherit;text-align:left;font:inherit;cursor:'+(ex?'pointer':'default')+'">'+(image?'<img src="'+image+'" alt="" loading="lazy" style="width:72px;height:68px;object-fit:contain;flex:0 0 72px;border-radius:8px;background:#fff;padding:3px">':'<div style="width:72px;height:68px;flex:0 0 72px;border-radius:8px;background:rgba(150,150,170,.12);display:grid;place-items:center;font-size:1.8rem">'+(ex?ex.icon:'🏋️')+'</div>')+'<div style="min-width:0;flex:1"><strong style="display:block;font-size:.94rem;line-height:1.3">'+escapeHtml(it.exercise)+'</strong>'+(hasMetrics?'<div style="font-size:.82rem;color:var(--muted,#aab1c0);margin-top:5px">'+metrics.join(' <span style="opacity:.45">·</span> ')+'</div>':'')+(!hasMetrics&&it.notes?'<div style="font-size:.82rem;color:var(--muted,#aab1c0);margin-top:5px">'+escapeHtml(it.notes)+'</div>':'')+lastLine+'</div></button>';
+  const last=latestExerciseHistory(it.exercise);
+  const lastLine=last
+   ? '<div class="program-last-note"><strong>Dernière séance · '+last.date.toLocaleDateString('fr-FR')+'</strong>'
+     +((last.sets||last.reps||last.weight)?'<br>'+[last.sets?last.sets+' séries':'',last.reps?last.reps+' répétitions':'',last.weight?last.weight+' kg':''].filter(Boolean).join(' · '):'')
+     +(last.notes?'<br>Note : '+escapeHtml(last.notes):'')
+     +'</div>'
+   : '<div class="program-last-note">Pas encore réalisé · aucune donnée dans l’historique</div>';
+  return '<button type="button" data-open-sheet-exercise="'+(ex?ex.id:'')+'" '+(ex?'':'disabled')+' style="width:100%;display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line,#34394a);border-radius:11px;background:rgba(255,255,255,.018);color:inherit;text-align:left;font:inherit;cursor:'+(ex?'pointer':'default')+'">'+(image?'<img src="'+image+'" alt="" loading="lazy" style="width:72px;height:68px;object-fit:contain;flex:0 0 72px;border-radius:8px;background:#fff;padding:3px">':'<div style="width:72px;height:68px;flex:0 0 72px;border-radius:8px;background:rgba(150,150,170,.12);display:grid;place-items:center;font-size:1.8rem">'+(ex?ex.icon:'🏋️')+'</div>')+'<div style="min-width:0;flex:1"><strong style="display:block;font-size:.94rem;line-height:1.3">'+escapeHtml(it.exercise)+'</strong>'+lastLine+'</div></button>';
  }).join('')+'</div>';
 }
 function loadSheetPrograms(){
