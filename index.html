@@ -397,7 +397,7 @@ let activeWorkout=null,workoutBusy=false,workoutPollTimer=null,workoutFrame=null
 const workoutEndpointKey='gymLibraryAppsScriptUrl';
 function startWorkout(program){
  if(!program||!Array.isArray(program.items))return;
- activeWorkout={name:program.name||'Séance',rows:program.items.map((it,i)=>{const ex=findExerciseForSheet(it.exercise);return {id:ex?ex.id:'custom',exercise:ex?ex.name:it.exercise,custom:ex?'':it.exercise,sets:it.sets??'',weight:it.weight??'',reps:it.reps??'',notes:it.notes||'',muscles:it.muscles||(ex?ex.muscles:''),equipment:it.equipment||'',image:(ex&&cardImages[ex.id])||it.image||'',done:false}})};
+ activeWorkout={name:program.name||'Séance',rows:program.items.map((it,i)=>{const ex=findExerciseForSheet(it.exercise);const last=latestExerciseHistory(it.exercise);return {id:ex?ex.id:'custom',exercise:ex?ex.name:it.exercise,custom:ex?'':it.exercise,sets:last?(last.sets||''):(it.sets??''),weight:last?(last.weight||''):(it.weight??''),reps:last?(last.reps||''):(it.reps??''),notes:last?last.notes:(it.notes||''),muscles:it.muscles||(ex?ex.muscles:''),equipment:it.equipment||'',image:(ex&&cardImages[ex.id])||it.image||'',done:false}})};
  $('workoutBuilder').classList.add('open');$('workoutTitle').textContent=program.name||'Séance';$('workoutOverallNote').value='';$('workoutEndpoint').value=localStorage.getItem(workoutEndpointKey)||'';$('workoutPassword').value='';$('workoutState').textContent='';
  $('workoutAddSelect').innerHTML='<option value="">Choisir dans la bibliothèque…</option>'+exercises.map(e=>'<option value="'+escapeHtml(e.id)+'">'+escapeHtml(e.name)+'</option>').join('')+'<option value="custom">Autre exercice…</option>';
  renderWorkoutRows();switchPanel('workout');window.scrollTo({top:0,behavior:'smooth'});
