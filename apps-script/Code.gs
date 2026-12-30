@@ -99,9 +99,9 @@ function glAppend_(payload, rows) {
   if (ix.date < 0 || ix.session < 0 || ix.exercise < 0) throw new Error('Colonnes obligatoires manquantes dans Historique.');
   const lastRow = sheet.getLastRow();
   const nextNum = ix.num < 0 ? null : Number(sheet.getRange(Math.max(2, lastRow), ix.num + 1).getValue() || 0) + 1;
-  const now = new Date();
   // Enregistrer une date civile uniquement, sans heure.
-  const date = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const date = new Date();
+  date.setHours(0, 0, 0, 0);
   const values = rows.map((r, i) => {
     const sets = glNum_(r.sets), weight = glNum_(r.weight), reps = glNum_(r.reps);
     const line = Array(lastCol).fill('');
