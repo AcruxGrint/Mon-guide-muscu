@@ -427,7 +427,7 @@ function loadSheetLibrary(){
    const ix={muscles:cols.indexOf('muscles principaux'),equipment:cols.indexOf('materiel'),image:cols.indexOf('image'),exercise:cols.indexOf('exercice')};
    if(ix.exercise<0)throw new Error('Colonne Exercice introuvable.');
    let matched=0;
-   (resp.table.rows||[]).forEach(row=>{const c=row.c||[],get=k=>ix[k]>=0?String(cellVal(c[ix[k]])||'').trim():'';const name=get('exercise');if(!name)return;const ex=findExerciseForSheet(name);if(!ex)return;ex.name=name;ex.sheetName=name;if(get('muscles'))ex.muscles=get('muscles');if(get('equipment'))ex.equipment=get('equipment');if(get('image')&&/^https?:\\/\\//i.test(get('image')))ex.sheetImage=get('image');matched++;});
+   (resp.table.rows||[]).forEach(row=>{const c=row.c||[],get=k=>ix[k]>=0?String(cellVal(c[ix[k]])||'').trim():'';const name=get('exercise');if(!name)return;const ex=findExerciseForSheet(name);if(!ex)return;ex.name=name;ex.sheetName=name;if(get('muscles'))ex.muscles=get('muscles');if(get('equipment'))ex.equipment=get('equipment');if(get('image')&&/^https?:\/\//i.test(get('image')))ex.sheetImage=get('image');matched++;});
    libraryLoaded=true;render();
    const status=$('librarySheetStatus');if(status)status.textContent='Noms synchronisés depuis Google Sheets · '+matched+' exercices associés.';
   }catch(e){const status=$('librarySheetStatus');if(status)status.textContent='Bibliothèque Google Sheets : '+e.message;console.warn(e)}
