@@ -379,15 +379,16 @@ function normalizeSheetPrograms(table){
   notes:find(['notes'])
  };
  if(ix.program<0||ix.exercise<0)throw new Error('Colonnes Séance ou Exercice introuvables. En-têtes détectés : '+cols.slice(0,12).join(', '));
- const out=[];
+ const grouped=new Map();
  (table.rows||[]).forEach(r=>{
   const c=r.c||[];const get=k=>ix[k]>=0?cellVal(c[ix[k]]):'';
   const program=String(get('program')||'').trim();
   const exercise=String(get('exercise')||'').trim();
   if(!program||!exercise)return;
-  out.push({name:program,session:program,exercise,sets:String(get('sets')??'').trim(),reps:String(get('reps')??'').trim(),weight:String(get('weight')??'').trim(),muscles:String(get('muscles')||'').trim(),equipment:String(get('equipment')||'').trim(),image:String(get('image')||'').trim(),notes:String(get('notes')||'').trim()});
+  if(!grouped.has(program))grouped.set(program,{name:program,items:[]});
+  grouped.get(program).items.push({exercise,sets:String(get('sets')??'').trim(),reps:String(get('reps')??'').trim(),weight:String(get('weight')??'').trim(),muscles:String(get('muscles')||'').trim(),equipment:String(get('equipment')||'').trim(),image:String(get('image')||'').trim(),notes:String(get('notes')||'').trim()});
  });
- return out;
+ return [...grouped.values()];
 }
 function programFamily(name){
  const raw=String(name||'').trim();
