@@ -35,6 +35,11 @@
 .program-ex-row{grid-template-columns:minmax(0,1fr) 40px 56px 60px 22px;gap:5px;margin:6px 0}
 .program-ex-row select,.program-ex-row input{padding:8px 5px;font-size:.74rem}
 .program-ex-row .remove-row{background:transparent;border:0;color:#e39a9a;font-size:1rem;padding:4px}
+/* Images des exercices dans les cartes de programmes */
+.program-media-stack{width:72px;height:68px;flex:0 0 72px;display:flex;align-items:center;justify-content:center;align-self:flex-start;overflow:hidden;border-radius:8px;background:#fff;padding:3px}
+.program-media-stack>img,.program-media-stack>.program-no-image{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;flex:0 0 auto}
+.program-media-stack>.program-no-image{display:flex;align-items:center;justify-content:center;background:#202430;color:var(--muted);font-size:1.3rem}
+@media(max-width:390px){.program-media-stack{width:64px;height:60px;flex-basis:64px}}
 @media(min-width:620px){.program-ex-head,.program-ex-row{grid-template-columns:minmax(0,1fr) 65px 85px 90px 34px}}
 
 /* Séance en cours */
